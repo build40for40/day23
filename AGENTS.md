@@ -59,10 +59,12 @@ Notes are on the Superthread page "Day 23 - Stroke Recovery Companion App" (http
   - `GET /lists/:id/today` answers `{date, now, items}`: the items in time order with `done`, `doneAt` and `doneBy`, and `now` is the first one not done.
   - `POST /lists/:id/tap` with `{card, by}` ticks the first thing not done with that card and answers `{ticked, next}`. `by` is a short lowercase word for who ticked: `tap` and `button` are the person, and anyone else (`family`, another app ticking by conversation) gets a 409 `medicine_needs_tap` on the medicine card.
   - `PUT /lists/:id` with `{items}` is the family replacing the list. Items sent with their `id` keep today's tick.
+  - `PATCH /lists/:id/items/:itemId` with `{done, by}` ticks or unticks one named item, for the family view. `by` defaults to `family`, so medicine is refused here too, and undoing works for anything.
   - `GET /lists/:id/export` is the list and every day's history as JSON.
   - An unknown list is a 404 everywhere. `today` and `tap` are a contract with the Day 21 Worker, which reads and ticks this list (its `src/day23.ts`), so change their shapes on both sides.
 - **Web pages** (`workers/api/landing/day23/`, plain HTML and JavaScript, built for 390px): `/day23/?list=<id>` is the same one-thing view as the app, and `/day23/family?list=<id>` edits the day and shows what's been ticked and when. Both ask the Worker again every ten seconds. `/day23/` with no list offers to start one.
 - **The app** (`apps/mobile/lib/`): `ui/home_screen.dart` is the one screen. On first launch it starts its own list; the family points it at theirs by pasting the list code into the setup panel. `ListController` (`services.dart`) fetches the list every 30 seconds and when the app comes back to the front. Done counts on the phone straight away and is queued until the Worker has heard it, so it works with no signal.
+- **Family view in the app** (`apps/mobile/lib/ui/family_screen.dart`, opened from the setup panel): today's items with when and how each was ticked, tick and undo, remove, and add to every day with a time, a note and a picture. The picture is guessed from the title (`lib/list/cards.dart`) until the family picks one. It's the only place with typing. It replaces the Vue prototype the day started with.
 - **Alarms** (`apps/mobile/lib/escalation/`): `alerts.dart` turns the list into reminders (pure): one per item at its time, for what's left of today and then every item for the next six days, up to 60, because the list repeats and iOS holds 64. `escalation.dart` books them with `flutter_local_notifications` (alarm clock mode on Android with an inexact fallback, time sensitive on iOS). They're rebooked whenever the list is fetched, something is ticked or the test clock moves, so a ticked item loses today's reminder. They fire offline and with the app closed, from the last list the phone fetched.
 - **Setup and test panel** (`apps/mobile/lib/ui/debug_panel.dart`, the cog): shows the list code, copies the family link, follows another list, moves the app's clock ahead of the phone's (booking the reminders that much sooner, so "10s before next reminder" makes the phone's own alarm fire), and lists the reminders with a button to fire one now. On by default for now; `--dart-define=TEST_PANEL=false` leaves it out.
 - **Storage on the phone:** one JSON file (`ListStore`): the list id, the last day fetched, Done presses still to send and the test clock's offset.
@@ -80,7 +82,8 @@ Notes are on the Superthread page "Day 23 - Stroke Recovery Companion App" (http
 
 - Accounts, or any other lock on a list beyond its id. Needed before real people's data goes in.
 - Deleting a list and its history (the GDPR other half of export).
-- Undoing a tick, and family ticking on someone's behalf.
+- Editing an item in the app (remove it and add it again for now; the web family page can edit).
+- NFC cards that tick by tap, from the first prototype.
 - Different lists for different days of the week.
 - Cooking, shopping, food expiry and the budget tracker from the brief.
 - A name. The repo gets renamed once the app has one, and is served at `build40for40.com/<app>/`.

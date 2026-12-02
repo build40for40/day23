@@ -65,6 +65,16 @@ class Item {
     doneBy: doneBy,
   );
 
+  /// What the Worker needs to keep this item as it is.
+  Map<String, Object?> toDraft() => {
+    'id': id,
+    'title': title,
+    'time': time,
+    'card': card,
+    'kind': kind,
+    'note': note,
+  };
+
   Map<String, Object?> toJson() => {
     'id': id,
     'title': title,

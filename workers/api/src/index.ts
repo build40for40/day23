@@ -29,7 +29,7 @@ export default {
         return json({ id, ...(await list.today(Date.now())) }, 201, NO_STORE);
       }
 
-      const [id, resource, ...rest] = pathname.startsWith(`${BASE_PATH}/lists/`) ? pathname.slice(`${BASE_PATH}/lists/`.length).split("/") : [];
+      const [id, resource, itemId, ...rest] = pathname.startsWith(`${BASE_PATH}/lists/`) ? pathname.slice(`${BASE_PATH}/lists/`.length).split("/") : [];
       if (!id || !LIST_ID.test(id) || rest.length) return error(404, "not_found");
       const list = env.LISTS.getByName(id);
       const found = <T>(value: T | null): T => {
@@ -37,6 +37,19 @@ export default {
         return value;
       };
 
+      if (resource === "items" && itemId) {
+        if (request.method !== "PATCH") return methodNotAllowed("PATCH");
+        const body = await readJson(request, MAX_BODY);
+        const input = isPlainObject(body) ? body : {};
+        if (typeof input.done !== "boolean") return error(400, "bad_done");
+        const by = input.by ?? "family";
+        if (!isDoneBy(by)) return error(400, "bad_by");
+        const result = found(await list.setDone(itemId, input.done, by, Date.now()));
+        if (result === "no_item") return error(404, "no_item");
+        if (result === "refused") return error(409, "medicine_needs_tap", { message: "Only the person can tick their medicine." });
+        return json(result, 200, NO_STORE);
+      }
+      if (itemId !== undefined) return error(404, "not_found");
       if (resource === undefined) {
         if (request.method !== "PUT") return methodNotAllowed("PUT");
         const items = parseItems(await readJson(request, MAX_BODY), () => crypto.randomUUID());

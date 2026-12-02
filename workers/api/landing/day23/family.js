@@ -1,22 +1,42 @@
 // The family view: start or open a list, see what's been ticked today, tick, undo, change, remove and add.
 const API = "/day23/api/v1";
 const PAGE = "/day23/family";
-const params = new URLSearchParams(location.search);
-const list = params.get("list");
+const list = new URLSearchParams(location.search).get("list");
 const $ = (id) => document.getElementById(id);
 const REFRESH_MS = 10_000;
 const LIST_ID = /^[A-Za-z0-9_-]{16,64}$/;
 
+const ICONS = {
+  medicine: '<path d="M10.5 20.5a5 5 0 0 1-7-7l6-6a5 5 0 0 1 7 7z"/><path d="M8.5 8.5l7 7"/>',
+  water: '<path d="M12 3c3.6 4.3 6 7.5 6 10.6a6 6 0 0 1-12 0C6 10.5 8.4 7.3 12 3z"/>',
+  food: '<path d="M6 3v6a2 2 0 0 0 4 0V3"/><path d="M8 11v10"/><path d="M18 21V3c-2.2 1.2-3.5 4-3.5 7.5H18"/>',
+  walk: '<circle cx="13.5" cy="4.5" r="1.8"/><path d="M9.5 21l2.5-6 3 2.5V21"/><path d="M12 15l1.5-6-3.5 1.5L8.5 14"/><path d="M13.5 9l2 3 2.5 1"/>',
+  wash: '<path d="M5 21V7a3 3 0 0 1 5.5-1.6"/><path d="M8 9h8l-1-3h-6z"/><path d="M10 13v1M13 13v2M16 13v1M11.5 17.5v1M14.5 17.5v1"/>',
+  dress: '<path d="M9 3.5L4 6l1.5 4.5L7.5 9.5V20.5h9V9.5l2 1L20 6l-5-2.5a3 3 0 0 1-6 0z"/>',
+  out: '<path d="M4 21h16"/><path d="M7 21V4h10v17"/><path d="M14 12.5h.01"/>',
+  other: '<path d="M5 8h14l-1.2 13H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  bin: '<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 14h10l1-14"/>',
+};
 const CARDS = [
-  ["medicine", "💊", "Medicine"],
-  ["water", "💧", "Water"],
-  ["food", "🍽️", "Food"],
-  ["walk", "🚶", "Walk"],
-  ["wash", "🚿", "Wash"],
-  ["dress", "👕", "Get dressed"],
-  ["out", "🚪", "Going out"],
-  ["other", "⭐", "Other"],
+  ["medicine", "Medicine"],
+  ["water", "Water"],
+  ["food", "Food"],
+  ["walk", "Walk"],
+  ["wash", "Wash"],
+  ["dress", "Dress"],
+  ["out", "Go out"],
+  ["other", "Other"],
 ];
+
+function icon(name, width = 1.8) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  for (const [key, value] of Object.entries({ viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": width, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" })) svg.setAttribute(key, value);
+  svg.innerHTML = ICONS[name] ?? ICONS.other;
+  return svg;
+}
+
 const words = (any) => new RegExp(`\\b(${any})\\b`, "i");
 const GUESSES = [
   ["medicine", words("pill|pills|tablet|tablets|medicine|meds|medication|inhaler|dose")],
@@ -32,10 +52,9 @@ const guessCard = (title) => GUESSES.find(([, pattern]) => pattern.test(title))?
 const WHO = { tap: "by them, with a card", button: "by them", family: "by family" };
 const ukClock = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 const localClock = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-const ukDay = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });
+const shortDay = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
 
 const url = (path = "") => `${API}/lists/${encodeURIComponent(list)}${path}`;
-const pageLink = (id) => `${location.origin}${PAGE}?list=${encodeURIComponent(id)}`;
 
 /** A list id from whatever was pasted: the code itself, or any link carrying ?list=. */
 function listFrom(text) {
@@ -43,19 +62,11 @@ function listFrom(text) {
   return pasted.match(/[?&]list=([A-Za-z0-9_-]+)/)?.[1] ?? pasted;
 }
 
-async function copy(text, done) {
-  try {
-    await navigator.clipboard.writeText(text);
-    $("message").textContent = done;
-  } catch {
-    $("message").textContent = "Couldn't copy. Press and hold to copy it instead.";
-  }
-}
-
 // Starting or opening a list
 
 function showStart() {
   $("start").hidden = false;
+  const say = (text) => ($("start-message").textContent = text);
 
   $("new-list").addEventListener("click", async () => {
     $("new-list").disabled = true;
@@ -64,17 +75,16 @@ function showStart() {
       if (response.status === 429) throw new Error("busy");
       if (!response.ok) throw new Error(String(response.status));
       const { id } = await response.json();
-      location.href = `${PAGE}?list=${encodeURIComponent(id)}&new`;
+      location.href = `${PAGE}?list=${encodeURIComponent(id)}`;
     } catch (e) {
       $("new-list").disabled = false;
-      $("start-message").textContent = e.message === "busy" ? "That's a lot of new lists today. Try again tomorrow." : "That didn't work. Try again in a moment.";
+      say(e.message === "busy" ? "That's a lot of new lists today. Try again tomorrow." : "That didn't work. Try again in a moment.");
     }
   });
 
   $("open-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const id = listFrom($("open-code").value);
-    const say = (text) => ($("start-message").textContent = text);
     if (!id) return say("Paste the link or type the code first.");
     if (!LIST_ID.test(id)) return say("That doesn't look like a list code. It's 22 letters and numbers, from Tick's setup on their phone.");
     try {
@@ -93,11 +103,10 @@ function showStart() {
 let today = null;
 let busy = false;
 let editing = null;
+let card = "other";
 let cardPicked = false;
 
-function say(text) {
-  $("message").textContent = text;
-}
+const say = (text) => ($("message").textContent = text);
 
 function failure(code) {
   if (code === "medicine_needs_tap") return "Only they can tick their medicine.";
@@ -112,51 +121,61 @@ function tickedAt(iso) {
   return here === uk ? uk : `${uk} (${here} your time)`;
 }
 
-function button(label, onClick, quiet = true) {
+function square(name, label, onClick, tick = false) {
   const node = document.createElement("button");
   node.type = "button";
-  node.className = quiet ? "btn small quiet" : "btn small";
-  node.textContent = label;
+  node.className = tick ? "sq tick" : "sq";
+  node.setAttribute("aria-label", label);
+  node.title = label;
+  node.append(icon(name, name === "check" || name === "undo" ? 2.2 : 1.8));
   node.addEventListener("click", onClick);
   return node;
 }
 
-function row(item) {
-  const node = $("row-template").content.firstElementChild.cloneNode(true);
-  node.querySelector(".halo").textContent = item.icon;
-  node.querySelector(".time").textContent = item.time;
-  node.querySelector(".title").textContent = item.title;
-  const note = node.querySelector(".note");
-  note.textContent = item.note ?? "";
-  note.hidden = !item.note;
+function small(text, className = "") {
+  const node = document.createElement("small");
+  node.className = className;
+  node.textContent = text;
+  return node;
+}
 
-  const tag = node.querySelector(".tag");
-  const who = node.querySelector(".who");
-  if (item.done && item.doneAt) {
-    tag.classList.add("ticked");
-    tag.textContent = `Ticked ${tickedAt(item.doneAt)}`;
-    who.textContent = WHO[item.doneBy] ?? `by ${item.doneBy}`;
-  } else {
-    tag.textContent = "Not done yet";
-    if (item.card === "medicine") who.textContent = "Theirs to tick";
+function row(item) {
+  const node = document.createElement("li");
+  node.classList.toggle("done", item.done);
+  const what = document.createElement("button");
+  what.type = "button";
+  what.className = "what";
+  what.setAttribute("aria-label", `Change ${item.title}`);
+  what.addEventListener("click", () => startEditing(item));
+  const title = document.createElement("b");
+  title.textContent = `${item.time} ${item.title}`;
+  what.append(title);
+  if (item.done && item.doneAt) what.append(small(`Done ${tickedAt(item.doneAt)}, ${WHO[item.doneBy] ?? `by ${item.doneBy}`}`, "ok"));
+  else {
+    if (item.note) what.append(small(item.note));
+    if (item.card === "medicine") what.append(small("Theirs to tick"));
   }
 
-  const acts = node.querySelector(".acts");
-  if (item.done) acts.append(button("Undo", () => setDone(item, false)));
-  else if (item.card !== "medicine") acts.append(button("Tick", () => setDone(item, true), false));
-  acts.append(button("Change", () => startEditing(item)), button("Remove", () => remove(item)));
+  const acts = document.createElement("div");
+  acts.className = "acts";
+  if (item.done) acts.append(square("undo", `Undo ${item.title}`, () => setDone(item, false), true));
+  else if (item.card === "medicine") acts.append(Object.assign(document.createElement("span"), { className: "spacer" }));
+  else acts.append(square("check", `Tick ${item.title}`, () => setDone(item, true), true));
+  acts.append(square("bin", `Remove ${item.title}`, () => remove(item)));
+
+  node.append(icon(item.card), what, acts);
   return node;
 }
 
 function render(next) {
   today = next;
-  $("heading").textContent = ukDay.format(new Date(`${today.date}T12:00:00Z`));
+  $("heading").textContent = shortDay.format(new Date(`${today.date}T12:00:00Z`)).replace(",", "");
   if (!today.items.length) {
     const empty = document.createElement("li");
     empty.className = "empty";
-    empty.textContent = "Nothing on the list yet. Add the first thing below.";
-    $("rows").replaceChildren(empty);
-  } else $("rows").replaceChildren(...today.items.map(row));
+    empty.textContent = "Nothing on the list yet.";
+    $("items").replaceChildren(empty);
+  } else $("items").replaceChildren(...today.items.map(row));
 }
 
 async function send(path, method, body) {
@@ -200,7 +219,8 @@ async function load() {
     if (response.status === 404) {
       $("heading").textContent = "This list isn't here";
       $("sub").textContent = "Check the link, or open a different list.";
-      $("rows").replaceChildren();
+      $("items").replaceChildren();
+      $("item-form").hidden = true;
       return;
     }
     if (!response.ok) throw new Error(String(response.status));
@@ -213,29 +233,27 @@ async function load() {
 
 // The add and change form
 
-function pictures() {
-  for (const [id, emoji, label] of CARDS) {
-    const option = document.createElement("label");
-    const input = document.createElement("input");
-    input.type = "radio";
-    input.name = "card";
-    input.value = id;
-    const chip = document.createElement("span");
-    chip.textContent = `${emoji} ${label}`;
-    option.append(input, chip);
-    input.addEventListener("change", () => (cardPicked = true));
-    $("pictures").append(option);
-  }
+function renderCards() {
+  $("cards").replaceChildren(
+    ...CARDS.map(([id, label]) => {
+      const option = document.createElement("button");
+      option.type = "button";
+      option.setAttribute("aria-pressed", String(card === id));
+      option.append(icon(id), label);
+      option.addEventListener("click", () => {
+        card = id;
+        cardPicked = true;
+        renderCards();
+      });
+      return option;
+    }),
+  );
 }
 
-const pickedCard = () => document.querySelector('input[name="card"]:checked')?.value ?? "other";
-const pickCard = (card) => (document.querySelector(`input[name="card"][value="${card}"]`).checked = true);
-
-function resetForm() {
-  $("item-form").reset();
-  $("when").value = "12:00";
-  pickCard("other");
-  cardPicked = false;
+function pickCard(id, picked) {
+  card = id;
+  cardPicked = picked;
+  renderCards();
 }
 
 function startEditing(item) {
@@ -243,8 +261,7 @@ function startEditing(item) {
   $("what").value = item.title;
   $("when").value = item.time;
   $("note").value = item.note ?? "";
-  pickCard(item.card);
-  cardPicked = true;
+  pickCard(item.card, true);
   $("form-title").textContent = `Change ${item.title}`;
   $("form-submit").textContent = "Save the change";
   $("form-cancel").hidden = false;
@@ -255,9 +272,11 @@ function startEditing(item) {
 
 function stopEditing() {
   editing = null;
-  resetForm();
-  $("form-title").textContent = "Add to every day";
-  $("form-submit").textContent = "Add";
+  $("item-form").reset();
+  $("when").value = "12:00";
+  pickCard("other", false);
+  $("form-title").textContent = "Add something";
+  $("form-submit").textContent = "Add to every day";
   $("form-cancel").hidden = true;
 }
 
@@ -267,7 +286,6 @@ async function submit(event) {
   const title = $("what").value.trim();
   const time = $("when").value;
   const note = $("note").value.trim() || null;
-  const card = pickedCard();
   if (!title) return sayHere("Give it a few words first.");
   if (!/^\d\d:\d\d$/.test(time)) return sayHere("Pick a time for it.");
 
@@ -290,24 +308,15 @@ async function submit(event) {
   $("form-submit").disabled = true;
   const saved = await change(() => send("", "PUT", { items }), ok, sayHere);
   $("form-submit").disabled = false;
-  if (!saved) return;
-  if (editing) stopEditing();
-  else resetForm();
+  if (saved) stopEditing();
 }
 
 function showDay() {
   $("day").hidden = false;
-  $("kicker").textContent = "Today's list";
-  $("heading").textContent = "One moment";
-  $("sub").textContent = "Ticks show up here as they happen. Change the day and it changes on their phone within a minute.";
-  if (params.has("new")) {
-    $("welcome").hidden = false;
-    history.replaceState(null, "", `${PAGE}?list=${encodeURIComponent(list)}`);
-  }
+  $("phone").hidden = false;
 
-  pictures();
-  resetForm();
-  $("what").addEventListener("input", () => cardPicked || pickCard(guessCard($("what").value)));
+  stopEditing();
+  $("what").addEventListener("input", () => cardPicked || pickCard(guessCard($("what").value), false));
   $("item-form").addEventListener("submit", submit);
   $("form-cancel").addEventListener("click", () => {
     stopEditing();
@@ -317,8 +326,16 @@ function showDay() {
   $("code").textContent = list;
   $("person-link").href = `/day23/?list=${encodeURIComponent(list)}`;
   $("export-link").href = url("/export");
+  const copy = async (text, done) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      $("phone-message").textContent = done;
+    } catch {
+      $("phone-message").textContent = "Couldn't copy. Press and hold the code to copy it instead.";
+    }
+  };
   $("copy-code").addEventListener("click", () => copy(list, "List code copied."));
-  $("copy-link").addEventListener("click", () => copy(pageLink(list), "Link copied. Keep it somewhere safe."));
+  $("copy-link").addEventListener("click", () => copy(`${location.origin}${PAGE}?list=${encodeURIComponent(list)}`, "Link copied. Keep it somewhere safe."));
 
   load();
   setInterval(load, REFRESH_MS);

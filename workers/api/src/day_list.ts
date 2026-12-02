@@ -61,6 +61,21 @@ export class DayList extends DurableObject<Env> {
     return { ticked: after.items.find((item) => item.id === target?.id) ?? null, next: after.now };
   }
 
+  /** Ticks or unticks one item for today. Null for no list, "no_item" for an id the list doesn't have. */
+  async setDone(itemId: string, done: boolean, by: DoneBy, now: number): Promise<Today | "refused" | "no_item" | null> {
+    const items = await this.items();
+    if (!items) return null;
+    const item = items.find((candidate) => candidate.id === itemId);
+    if (!item) return "no_item";
+    if (done && !mayTick(item.card, by)) return "refused";
+    const date = ukDate(new Date(now));
+    const ticks = await this.ticks(date);
+    if (done) ticks[itemId] ??= { at: new Date(now).toISOString(), by, title: item.title, card: item.card, kind: item.kind };
+    else delete ticks[itemId];
+    await this.ctx.storage.put(TICKS + date, ticks);
+    return today(date, items, ticks);
+  }
+
   async replace(items: StoredItem[], now: number): Promise<Today | null> {
     if (!(await this.items())) return null;
     await this.ctx.storage.put(ITEMS, items);

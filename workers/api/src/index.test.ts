@@ -116,7 +116,7 @@ describe("a list", () => {
     const tablets = list.items.find((item) => item.card === "medicine")!;
     const missing = await tap(list.id, "food", "tap", "not-on-this-list");
     expect(missing.status).toBe(404);
-    expect(await missing.json()).toMatchObject({ error: "no_such_item" });
+    expect(await missing.json()).toMatchObject({ error: "no_item" });
     const wrong = await tap(list.id, "food", "tap", tablets.id);
     expect(wrong.status).toBe(409);
     expect(await wrong.json()).toMatchObject({ error: "wrong_card" });
@@ -136,6 +136,32 @@ describe("a list", () => {
     const result: TapResult = await (await tap(id, "water", "button")).json();
     expect(result.next).toBeNull();
     expect(((await (await call(`/lists/${id}/today`)).json()) as Today).now).toBeNull();
+  });
+});
+
+describe("the family ticking and undoing one item", () => {
+  const setDone = (id: string, itemId: string, body: unknown) => send("PATCH", `/lists/${id}/items/${itemId}`, body);
+
+  it("ticks a named item as family, and undoes any tick", async () => {
+    const list = await newList();
+    const lunch = list.items.find((item) => item.title === "Lunch")!;
+    const ticked: Today = await (await setDone(list.id, lunch.id, { done: true })).json();
+    expect(ticked.items.find((item) => item.id === lunch.id)).toMatchObject({ done: true, doneBy: "family" });
+    expect(ticked.now?.title).toBe("Morning tablets");
+
+    await tap(list.id, "medicine", "button");
+    const tablets = list.items[0];
+    const undone: Today = await (await setDone(list.id, tablets.id, { done: false })).json();
+    expect(undone.now).toMatchObject({ id: tablets.id, done: false, doneAt: null });
+  });
+
+  it("won't tick medicine for them, or an item the list doesn't have", async () => {
+    const list = await newList();
+    const refused = await setDone(list.id, list.items[0].id, { done: true });
+    expect(refused.status).toBe(409);
+    expect(await refused.json()).toMatchObject({ error: "medicine_needs_tap" });
+    expect((await setDone(list.id, "not-an-item", { done: true })).status).toBe(404);
+    expect(await (await setDone(list.id, list.items[1].id, { done: "yes" })).json()).toEqual({ error: "bad_done" });
   });
 });
 

@@ -48,6 +48,31 @@ void main() {
     expect(escalation.scheduled.first.payload.itemId, 'breakfast');
   });
 
+  test('Done on what\'s next ticks that item, medicine included', () async {
+    final worker = FakeWorker();
+    final escalation = FakeEscalation();
+    final c = await fakeController(
+      worker: worker,
+      escalation: escalation,
+      askPermissions: false,
+    );
+    await c.refresh();
+    expect(escalation.nextUp?.payload.itemId, 'tablets');
+
+    await c.done(itemId: 'tablets');
+    await c.done(itemId: 'tablets');
+
+    expect(worker.day.items.first.done, true);
+    expect(worker.requests.where((r) => r.endsWith('/tap')), hasLength(1));
+    expect(worker.taps.single, {
+      'card': 'medicine',
+      'by': 'button',
+      'id': 'tablets',
+    });
+    expect(escalation.nextUp?.payload.itemId, 'breakfast');
+    expect(escalation.permissionsAsked, 0);
+  });
+
   test('a change the family makes rebooks the alarms', () async {
     final worker = FakeWorker();
     final escalation = FakeEscalation();
@@ -138,6 +163,55 @@ void main() {
     final c2 = await fakeController(worker: other);
     expect(await c2.useList(other.listId), true);
     expect(c2.next?.title, 'Breakfast');
+  });
+
+  test('a family undo after an offline tick stays undone', () async {
+    final worker = FakeWorker();
+    final c = await fakeController(worker: worker);
+    await c.refresh();
+
+    worker.down = true;
+    await c.done();
+    worker.down = false;
+    expect(await c.setDone('tablets', done: false), isNull);
+    await c.refresh();
+
+    expect(worker.taps.single['id'], 'tablets');
+    expect(worker.day.items.first.done, false);
+    expect(c.next?.title, 'Morning tablets');
+  });
+
+  test('family add, tick, undo and remove, and the alarms follow', () async {
+    final worker = FakeWorker();
+    final escalation = FakeEscalation();
+    final c = await fakeController(worker: worker, escalation: escalation);
+    await c.refresh();
+
+    expect(
+      await c.addItem(title: 'Cup of tea', time: '10:15', card: 'water'),
+      isNull,
+    );
+    expect([for (final i in c.today!.items) i.title], contains('Cup of tea'));
+    expect(
+      escalation.scheduled.any(
+        (a) => a.at.isAtSameMomentAs(DateTime.utc(2026, 12, 2, 10, 15)),
+      ),
+      true,
+    );
+
+    expect(await c.setDone('tablets', done: true), 'medicine_needs_tap');
+    expect(await c.setDone('breakfast', done: true), isNull);
+    expect(c.today!.items[1].doneBy, 'family');
+    expect(await c.setDone('breakfast', done: false), isNull);
+    expect(c.today!.items[1].done, false);
+
+    expect(await c.removeItem('walk'), isNull);
+    expect([for (final i in c.today!.items) i.id], isNot(contains('walk')));
+    expect(escalation.scheduled.any((a) => a.payload.itemId == 'walk'), false);
+
+    worker.down = true;
+    expect(await c.removeItem('breakfast'), 'network');
+    expect(c.today!.items, hasLength(3));
   });
 
   test('the test clock books the alarms that much sooner', () async {

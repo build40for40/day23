@@ -33,7 +33,10 @@ class Services {
 /// The app's state: the day's list as last fetched, what's next on it, and
 /// the moves they can make: Done, or tapping the phone on a sticker.
 class ListController extends ChangeNotifier {
-  ListController(this.services);
+  /// [askPermissions] is false where there's no screen to ask on, like Done
+  /// pressed on a notification.
+  ListController(this.services, {bool askPermissions = true})
+    : _askedPermissions = !askPermissions;
 
   final Services services;
 
@@ -53,7 +56,7 @@ class ListController extends ChangeNotifier {
 
   var _syncing = false;
   var _again = false;
-  var _askedPermissions = false;
+  bool _askedPermissions;
   LastTick? _lastTick;
   Timer? _noticeTimer;
 
@@ -94,6 +97,7 @@ class ListController extends ChangeNotifier {
   }
 
   Future<void> _sync() async {
+    await _store.load();
     try {
       final id = listId;
       if (id == null) {
@@ -130,9 +134,13 @@ class ListController extends ChangeNotifier {
     }
   }
 
-  /// Ticks what's showing.
-  Future<void> done() async {
-    final item = today?.next;
+  /// Ticks what's showing, or the item with [itemId] when it isn't done
+  /// yet, like Done on a reminder.
+  Future<void> done({String? itemId}) async {
+    final list = today;
+    final item = itemId == null
+        ? list?.next
+        : list?.items.where((i) => i.id == itemId && !i.done).firstOrNull;
     if (item != null) await _tick(item, by: 'button');
   }
 
@@ -213,6 +221,49 @@ class ListController extends ChangeNotifier {
     final list = today;
     if (list == null) return services.escalation.cancelAll();
     await services.escalation.schedule(list, now: now, skew: clockSkew);
+  }
+
+  /// Family: adds something to every day. Null when it worked, or the
+  /// Worker's code for why not.
+  Future<String?> addItem({
+    required String title,
+    required String time,
+    required String card,
+    String? note,
+  }) => _family(
+    (id, list) => services.api.replace(id, [
+      for (final item in list.items) item.toDraft(),
+      {'title': title, 'time': time, 'card': card, 'note': note},
+    ]),
+  );
+
+  /// Family: takes something off every day.
+  Future<String?> removeItem(String itemId) => _family(
+    (id, list) => services.api.replace(id, [
+      for (final item in list.items)
+        if (item.id != itemId) item.toDraft(),
+    ]),
+  );
+
+  /// Family: ticks something for them, or undoes a tick.
+  Future<String?> setDone(String itemId, {required bool done}) =>
+      _family((id, _) => services.api.setDone(id, itemId, done: done));
+
+  Future<String?> _family(
+    Future<Today> Function(String id, Today list) change,
+  ) async {
+    final id = listId;
+    final list = today;
+    if (id == null || list == null) return 'no_list';
+    try {
+      await _sendPending(id);
+      await _store.setToday(await change(id, list));
+    } on ApiException catch (e) {
+      return e.code;
+    }
+    await reschedule();
+    notifyListeners();
+    return null;
   }
 
   /// Setup: follows the list with [id] instead. False when it can't be

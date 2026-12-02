@@ -9,16 +9,20 @@ import '../list/day_list.dart';
 import '../list/uk_time.dart';
 import 'alerts.dart';
 
+/// The id of Done on what's next.
+const doneAction = 'done';
+
 /// Gets the list's reminders onto the phone, so they fire offline and with
 /// the app closed.
 abstract interface class Escalation {
-  /// Asks for notifications and exact alarms.
+  /// Asks for notifications, exact alarms and showing over the lock.
   Future<void> requestPermissions();
 
   /// Replaces whatever was scheduled with a reminder for every item of
-  /// [today] still to come. [now] is the app's clock, and [skew] is how far
-  /// the test panel has moved it ahead of the phone's: each reminder fires
-  /// that much sooner in real time.
+  /// [today] still to come, and puts up what's next with a Done. [now] is
+  /// the app's clock, and [skew] is how far the test panel has moved it
+  /// ahead of the phone's: each reminder fires that much sooner in real
+  /// time.
   Future<void> schedule(
     Today today, {
     required DateTime now,
@@ -38,11 +42,16 @@ abstract interface class Escalation {
   Stream<AlertPayload> get taps;
 }
 
-/// [Escalation] with `flutter_local_notifications`: exact alarms on Android
-/// and the time sensitive level on iOS.
+/// [Escalation] with `flutter_local_notifications`: exact alarms on Android,
+/// with the app's own screen over the lock for the ones that take over, and
+/// the time sensitive level on iOS.
 class LocalEscalation implements Escalation {
-  LocalEscalation({FlutterLocalNotificationsPlugin? plugin})
+  LocalEscalation({FlutterLocalNotificationsPlugin? plugin, this.onDone})
     : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
+
+  /// Runs in its own isolate when Done is pressed on what's next, without
+  /// opening the app or unlocking the phone. A top level function.
+  final DidReceiveBackgroundNotificationResponseCallback? onDone;
 
   final FlutterLocalNotificationsPlugin _plugin;
   final _taps = StreamController<AlertPayload>.broadcast();
@@ -65,9 +74,10 @@ class LocalEscalation implements Escalation {
         final payload = AlertPayload.parse(response.payload);
         if (payload == null) return;
         final id = response.id;
-        if (id != null) unawaited(_plugin.cancel(id: id));
+        if (id != null && id != nextUpId) unawaited(_plugin.cancel(id: id));
         _taps.add(payload);
       },
+      onDidReceiveBackgroundNotificationResponse: onDone,
     );
   }
 
@@ -81,6 +91,7 @@ class LocalEscalation implements Escalation {
     if (android != null) {
       await android.requestNotificationsPermission();
       await android.requestExactAlarmsPermission();
+      await android.requestFullScreenIntentPermission();
     }
     final ios = _plugin
         .resolvePlatformSpecificImplementation<
@@ -105,6 +116,16 @@ class LocalEscalation implements Escalation {
     for (final alert in alertsFor(today, now)) {
       await _schedule(alert, alert.at.subtract(skew));
     }
+    final next = nextUpFor(today, now);
+    if (next != null && _android != null) {
+      await _plugin.show(
+        id: next.id,
+        title: next.title,
+        body: next.body,
+        notificationDetails: _nextUp,
+        payload: next.payload.encode(),
+      );
+    }
   }
 
   @override
@@ -120,7 +141,7 @@ class LocalEscalation implements Escalation {
       id: alert.id,
       title: alert.title,
       body: alert.body,
-      notificationDetails: _details,
+      notificationDetails: _details(alert),
       payload: alert.payload.encode(),
     );
   }
@@ -131,20 +152,42 @@ class LocalEscalation implements Escalation {
     return (await _plugin.pendingNotificationRequests()).length;
   }
 
-  static const _details = NotificationDetails(
+  static NotificationDetails _details(PlannedAlert alert) =>
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          'day23_reminders',
+          'Reminders',
+          channelDescription: "Each thing on today's list, at its time",
+          importance: Importance.max,
+          priority: Priority.max,
+          category: AndroidNotificationCategory.alarm,
+          audioAttributesUsage: AudioAttributesUsage.alarm,
+          fullScreenIntent: alert.fullScreen,
+        ),
+        iOS: const DarwinNotificationDetails(
+          interruptionLevel: InterruptionLevel.timeSensitive,
+          presentAlert: true,
+          presentSound: true,
+        ),
+      );
+
+  /// Quiet and always there, in the alarm category so Do Not Disturb
+  /// doesn't hide it, and public so it reads in full on the lock screen.
+  static const _nextUp = NotificationDetails(
     android: AndroidNotificationDetails(
-      'day23_reminders',
-      'Reminders',
-      channelDescription: "Each thing on today's list, at its time",
-      importance: Importance.max,
-      priority: Priority.max,
-      category: AndroidNotificationCategory.reminder,
-      audioAttributesUsage: AudioAttributesUsage.alarm,
-    ),
-    iOS: DarwinNotificationDetails(
-      interruptionLevel: InterruptionLevel.timeSensitive,
-      presentAlert: true,
-      presentSound: true,
+      'day23_next',
+      "What's next",
+      channelDescription: "The next thing on today's list, with Done",
+      importance: Importance.defaultImportance,
+      priority: Priority.defaultPriority,
+      category: AndroidNotificationCategory.alarm,
+      visibility: NotificationVisibility.public,
+      playSound: false,
+      enableVibration: false,
+      onlyAlertOnce: true,
+      ongoing: true,
+      autoCancel: false,
+      actions: [AndroidNotificationAction(doneAction, 'Done')],
     ),
   );
 
@@ -152,7 +195,7 @@ class LocalEscalation implements Escalation {
     Future<void> book(AndroidScheduleMode mode) => _plugin.zonedSchedule(
       id: alert.id,
       scheduledDate: tz.TZDateTime.from(at, london),
-      notificationDetails: _details,
+      notificationDetails: _details(alert),
       androidScheduleMode: mode,
       title: alert.title,
       body: alert.body,

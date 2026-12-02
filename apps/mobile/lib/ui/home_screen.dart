@@ -7,11 +7,13 @@ import 'theme.dart';
 /// The one screen: the next thing only, with one big Done in the middle.
 /// The layout is the same every day, and nothing that matters sits at an
 /// edge. A sticker tap that isn't sure asks about one thing, with Yes where
-/// Done always is.
+/// Done always is. Over the lock screen it is the same minus the cog, since
+/// anything reachable from there is reachable without the PIN.
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.controller});
+  const HomeScreen({super.key, required this.controller, this.locked = false});
 
   final ListController controller;
+  final bool locked;
 
   @override
   Widget build(BuildContext context) {
@@ -19,6 +21,7 @@ class HomeScreen extends StatelessWidget {
     if (asking != null) {
       return _OneThing(
         controller: controller,
+        locked: locked,
         viewKey: 'asking',
         time: asking.time,
         icon: asking.icon,
@@ -61,6 +64,7 @@ class HomeScreen extends StatelessWidget {
     };
     return _OneThing(
       controller: controller,
+      locked: locked,
       viewKey: item == null ? 'resting' : 'next',
       time: item?.time ?? '',
       icon: icon,
@@ -85,6 +89,7 @@ class HomeScreen extends StatelessWidget {
 class _OneThing extends StatelessWidget {
   const _OneThing({
     required this.controller,
+    required this.locked,
     required this.viewKey,
     required this.time,
     required this.icon,
@@ -95,6 +100,7 @@ class _OneThing extends StatelessWidget {
   });
 
   final ListController controller;
+  final bool locked;
   final String viewKey;
   final String time;
   final String icon;
@@ -120,10 +126,11 @@ class _OneThing extends StatelessWidget {
                   alignment: Alignment.center,
                   children: [
                     Text(time, style: text.titleLarge),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: DebugButton(controller: controller),
-                    ),
+                    if (!locked)
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: DebugButton(controller: controller),
+                      ),
                   ],
                 ),
               ),

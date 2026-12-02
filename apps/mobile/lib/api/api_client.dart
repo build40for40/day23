@@ -55,6 +55,26 @@ class ApiClient {
     'id': ?itemId,
   });
 
+  /// The family replacing the day. Each item is `{id?, title, time, card,
+  /// note}`, and one sent with its `id` keeps today's tick.
+  Future<Today> replace(
+    String listId,
+    List<Map<String, Object?>> items,
+  ) async =>
+      Today.fromJson(await _send('PUT', '/lists/$listId', {'items': items}));
+
+  /// The family ticking or unticking one item.
+  Future<Today> setDone(
+    String listId,
+    String itemId, {
+    required bool done,
+  }) async => Today.fromJson(
+    await _send('PATCH', '/lists/$listId/items/$itemId', {
+      'done': done,
+      'by': 'family',
+    }),
+  );
+
   Future<Map<String, Object?>> _send(
     String method,
     String path, [

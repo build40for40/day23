@@ -28,6 +28,14 @@ void main() {
     expect({for (final a in alerts) a.id}, hasLength(alerts.length));
   });
 
+  test('medicine and meals take over the screen, the rest stay alarms', () {
+    final alerts = alertsFor(fakeDay(), morning).take(3);
+    expect(
+      [for (final a in alerts) (a.payload.itemId, a.fullScreen)],
+      [('tablets', true), ('breakfast', true), ('walk', false)],
+    );
+  });
+
   test('leaves out what is ticked today and what has gone by', () {
     final afterBreakfast = DateTime.utc(2026, 12, 2, 9);
     final alerts = alertsFor(fakeDay(done: {'walk'}), afterBreakfast);
@@ -55,6 +63,17 @@ void main() {
       ],
     );
     expect(alertsFor(busy, morning), hasLength(maxAlerts));
+  });
+
+  test('what stays up is the next thing and when, until the day is done', () {
+    final next = nextUpFor(fakeDay(done: {'tablets'}), morning)!;
+    expect(next.payload.itemId, 'breakfast');
+    expect(next.title, contains('Breakfast'));
+    expect(next.body, 'At 08:30');
+    expect(
+      nextUpFor(fakeDay(done: {'tablets', 'breakfast', 'walk'}), morning),
+      isNull,
+    );
   });
 
   test('reads its own payload and nobody else\'s', () {

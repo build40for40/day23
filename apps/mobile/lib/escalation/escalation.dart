@@ -138,7 +138,7 @@ class LocalEscalation implements Escalation {
       channelDescription: "Each thing on today's list, at its time",
       importance: Importance.max,
       priority: Priority.max,
-      category: AndroidNotificationCategory.reminder,
+      category: AndroidNotificationCategory.alarm,
       audioAttributesUsage: AudioAttributesUsage.alarm,
     ),
     iOS: DarwinNotificationDetails(

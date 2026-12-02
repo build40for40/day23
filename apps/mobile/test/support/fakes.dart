@@ -1,0 +1,142 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:day23/api/api_client.dart';
+import 'package:day23/escalation/alerts.dart';
+import 'package:day23/escalation/escalation.dart';
+import 'package:day23/list/day_list.dart';
+import 'package:day23/list/list_store.dart';
+import 'package:day23/services.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+/// A made-up day. Nobody real takes these tablets.
+Today fakeDay({String date = '2026-12-02', Set<String> done = const {}}) {
+  Item item(String id, String time, String title, String card, String kind) =>
+      Item(
+        id: id,
+        title: title,
+        card: card,
+        kind: kind,
+        icon: '•',
+        time: time,
+        note: id == 'tablets' ? 'The blue box by the kettle' : null,
+        done: done.contains(id),
+        doneAt: done.contains(id) ? DateTime.utc(2026, 12, 2, 8, 5) : null,
+        doneBy: done.contains(id) ? 'button' : null,
+      );
+  return Today(
+    date: date,
+    items: [
+      item('tablets', '08:00', 'Morning tablets', 'medicine', 'medicine'),
+      item('breakfast', '08:30', 'Breakfast', 'food', 'meal'),
+      item('walk', '15:00', 'Short walk', 'walk', 'task'),
+    ],
+  );
+}
+
+/// The Worker, faked: one list kept in memory, ticked by card the way the
+/// real one does. [down] makes every request fail like no signal.
+class FakeWorker {
+  FakeWorker({Today? day, this.listId = 'fake-list-0123456789'})
+    : day = day ?? fakeDay();
+
+  final String listId;
+  Today day;
+  var down = false;
+  final requests = <String>[];
+
+  ApiClient get api => ApiClient(
+    base: Uri.parse('https://build40for40.com/day23/api/v1'),
+    client: MockClient(_handle),
+  );
+
+  Future<http.Response> _handle(http.Request request) async {
+    if (down) throw http.ClientException('No signal');
+    final path = request.url.path.split('/api/v1').last;
+    requests.add('${request.method} $path');
+    if (request.method == 'POST' && path == '/lists') {
+      return _json({'id': listId, ...day.toJson()}, 201);
+    }
+    if (!path.startsWith('/lists/$listId/')) {
+      return _json({'error': 'not_found'}, 404);
+    }
+    if (path.endsWith('/tap')) {
+      final card = (jsonDecode(request.body) as Map)['card'];
+      for (final item in day.items) {
+        if (!item.done && item.card == card) {
+          day = day.ticking(item.id, DateTime.utc(2026, 12, 2, 9));
+          break;
+        }
+      }
+      return _json({'ticked': null, 'next': day.next?.toJson()});
+    }
+    return _json(day.toJson());
+  }
+
+  http.Response _json(Object body, [int status = 200]) => http.Response.bytes(
+    utf8.encode(jsonEncode(body)),
+    status,
+    headers: {'content-type': 'application/json; charset=utf-8'},
+  );
+}
+
+/// Records what would have been scheduled instead of touching the phone.
+class FakeEscalation implements Escalation {
+  final scheduled = <PlannedAlert>[];
+  final fired = <PlannedAlert>[];
+
+  /// How far ahead of the phone's clock the last schedule was made.
+  var skew = Duration.zero;
+  var permissionsAsked = 0;
+  final _taps = StreamController<AlertPayload>.broadcast();
+
+  @override
+  Future<void> requestPermissions() async => permissionsAsked++;
+
+  @override
+  Future<void> schedule(
+    Today today, {
+    required DateTime now,
+    Duration skew = Duration.zero,
+  }) async {
+    this.skew = skew;
+    scheduled
+      ..clear()
+      ..addAll(alertsFor(today, now));
+  }
+
+  @override
+  Future<void> cancelAll() async => scheduled.clear();
+
+  @override
+  Future<void> fireNow(PlannedAlert alert) async => fired.add(alert);
+
+  @override
+  Future<int> pendingCount() async => scheduled.length;
+
+  @override
+  Stream<AlertPayload> get taps => _taps.stream;
+}
+
+/// A controller with fakes everywhere, its clock at [now]: 07:00 UK time
+/// on the made-up day unless told otherwise.
+Future<ListController> fakeController({
+  FakeWorker? worker,
+  FakeEscalation? escalation,
+  JsonFile? file,
+  DateTime? now,
+  DateTime Function()? clock,
+}) async {
+  final store = ListStore(file ?? MemoryJsonFile());
+  await store.load();
+  final fixed = now ?? DateTime.utc(2026, 12, 2, 7);
+  return ListController(
+    Services(
+      store: store,
+      api: (worker ?? FakeWorker()).api,
+      escalation: escalation ?? FakeEscalation(),
+      clock: clock ?? () => fixed,
+    ),
+  );
+}

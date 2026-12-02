@@ -1,0 +1,160 @@
+import 'package:flutter/foundation.dart';
+
+import 'api/api_client.dart';
+import 'escalation/escalation.dart';
+import 'list/day_list.dart';
+import 'list/list_store.dart';
+import 'list/uk_time.dart';
+
+/// Everything the screens need, swapped for fakes in tests.
+class Services {
+  Services({
+    required this.store,
+    required this.api,
+    required this.escalation,
+    DateTime Function()? clock,
+  }) : clock = clock ?? DateTime.now;
+
+  final ListStore store;
+  final ApiClient api;
+  final Escalation escalation;
+  final DateTime Function() clock;
+}
+
+/// The app's state: the day's list as last fetched, what's next on it, and
+/// the one move they can make, Done.
+class ListController extends ChangeNotifier {
+  ListController(this.services);
+
+  final Services services;
+
+  /// The last try to reach the Worker failed.
+  bool offline = false;
+
+  /// The Worker doesn't know this list.
+  bool missing = false;
+
+  var _syncing = false;
+  var _again = false;
+  var _askedPermissions = false;
+
+  ListStore get _store => services.store;
+
+  /// The app's clock: the phone's, moved ahead by whatever the test panel
+  /// has added.
+  DateTime get now => services.clock().add(clockSkew);
+
+  Duration get clockSkew => _store.clockSkew;
+
+  String? get listId => _store.listId;
+
+  /// The list for the UK day it is now. Null until one has been fetched.
+  Today? get today => _store.today?.onDate(ukDate(now));
+
+  Item? get next => today?.next;
+
+  /// Sends any Done presses the Worker hasn't heard, fetches the list (or
+  /// starts one on a first launch) and books the reminders again. Offline,
+  /// the last list fetched carries on.
+  Future<void> refresh() async {
+    if (_syncing) {
+      _again = true;
+      return;
+    }
+    _syncing = true;
+    try {
+      do {
+        _again = false;
+        await _sync();
+      } while (_again);
+    } finally {
+      _syncing = false;
+    }
+    await reschedule();
+    notifyListeners();
+  }
+
+  Future<void> _sync() async {
+    try {
+      final id = listId;
+      if (id == null) {
+        final created = await services.api.createList();
+        await _store.useList(created.id, created.today);
+      } else {
+        await _sendPending(id);
+        final fetched = await services.api.today(id);
+        if (_store.pending.isEmpty) await _store.setToday(fetched);
+      }
+      offline = false;
+      missing = false;
+    } on ApiException catch (e) {
+      offline = e.offline;
+      missing = e.status == 404;
+    }
+    if (today != null && !_askedPermissions) {
+      _askedPermissions = true;
+      await services.escalation.requestPermissions();
+    }
+  }
+
+  Future<void> _sendPending(String id) async {
+    while (_store.pending.isNotEmpty) {
+      final tap = _store.pending.first;
+      if (tap.date == ukDate(now)) {
+        try {
+          await services.api.tap(id, tap.card);
+        } on ApiException catch (e) {
+          if (e.offline) rethrow;
+        }
+      }
+      await _store.dropPending();
+    }
+  }
+
+  /// Ticks what's showing. It counts on the phone straight away, and
+  /// reaches the Worker now or whenever there's signal again.
+  Future<void> done() async {
+    final list = today;
+    final item = list?.next;
+    if (list == null || item == null) return;
+    await _store.setToday(list.ticking(item.id, now));
+    await _store.addPending(PendingTap(item.card, list.date));
+    notifyListeners();
+    await refresh();
+  }
+
+  /// Books a reminder for everything still to come, after the list, the
+  /// clock or a tick has changed.
+  Future<void> reschedule() async {
+    final list = today;
+    if (list == null) return services.escalation.cancelAll();
+    await services.escalation.schedule(list, now: now, skew: clockSkew);
+  }
+
+  /// Setup: follows the list with [id] instead. False when it can't be
+  /// fetched.
+  Future<bool> useList(String id) async {
+    try {
+      await _store.useList(id, await services.api.today(id));
+    } on ApiException {
+      return false;
+    }
+    offline = false;
+    missing = false;
+    await reschedule();
+    notifyListeners();
+    return true;
+  }
+
+  /// Test panel: moves the app's clock to [skew] ahead of the phone's and
+  /// books the reminders again to match.
+  Future<void> setClockSkew(Duration skew) async {
+    await _store.setClockSkew(skew.isNegative ? Duration.zero : skew);
+    await reschedule();
+    notifyListeners();
+  }
+
+  /// Test panel: jumps the clock so that [moment] is [lead] away.
+  Future<void> jumpTo(DateTime moment, {Duration lead = Duration.zero}) =>
+      setClockSkew(moment.subtract(lead).difference(services.clock()));
+}

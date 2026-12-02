@@ -1,8 +1,12 @@
 # Day 23: Daily life after stroke
 
-Day 23 of 40 for 40, Wednesday 2 December 2026, built live on Twitch. Shared context for every repo lives in `../AGENTS.md`.
+Day 23 of 40 for 40, Wednesday 2 December 2026, built live on Twitch. Shared context for every repo lives in `../AGENTS.md`. The app has no name yet, so the slug is `day23` everywhere until it does.
 
-**Status:** brainstorm. There's no form factor, no name and no code yet. Don't scaffold anything until the team decides what it's building.
+**Status:** a basic first build. A to-do list for someone recovering from a stroke: one thing at a time, alarms that bring them back to it, and a way for family to set up the list and see what got done. It started as a copy of the Day 21 repo (`build40for40/day21`), keeping its alarms, test clock, JSON store and Worker plumbing and dropping everything else.
+
+- **Form factor:** a Flutter phone app for Android and iOS, plus two plain web pages. Setup, commands and CI are in `README.md`.
+- **Layout:** a monorepo. The Flutter app lives in `apps/mobile/` (run Flutter commands from there). `workers/api` is the Cloudflare Worker, served at build40for40.com/day23/: the API under `/day23/api/v1`, and the two web pages as static files from `workers/api/landing/day23/`. The folder and the routes in `wrangler.jsonc` get renamed when the app has a name. CI workflows are filtered by path, so each runs only when its component changes.
+- **JavaScript and TypeScript dependencies:** pnpm, as one workspace. `pnpm-workspace.yaml` lists the packages (`workers/*`, `packages/*`), the only lockfile is the root `pnpm-lock.yaml`, and the pnpm version is pinned in the root `package.json`. Run `pnpm install` from the root and `pnpm --filter <package> add <dep>` to add a dependency. Never npm or yarn, and never a `package-lock.json`.
 
 ## The problem
 
@@ -10,10 +14,50 @@ From the site, submitted by "as":
 
 > People recovering from stroke or brain injury (attention, memory and sequencing difficulties) moving to supported independent living need help holding daily life together. Build an open-source, modular companion app for iPad/iPhone: a very simple one-task-at-a-time user view plus an admin view for family/carers. Start with: daily planner, appointments, cooking (guided recipes, shopping, food expiry alerts) and a weekly/monthly budget tracker. Needs: no typing, big buttons, UK/EU data with export, GDPR-aware. The first user will help test the initial build and shape its development going forward.
 
-## Open
+## Design rules
 
-- Form factor: TBC
-- Name: TBC. The repo gets renamed once the app has one, and is served at `build40for40.com/<app>/`.
+- **One thing at a time.** The person only ever sees the next thing: an icon, a few words and one big Done.
+- **Same layout every day.** Nothing moves when the words change. Done sits in the middle, reachable one-handed, and nothing that matters is at an edge.
+- **No typing** in the person's view, ever. Typing belongs to the family.
+- **Calm.** A missed thing just stays next. No red, no streaks, no counts of what was missed.
+- **High contrast and large.** Dark ink on warm paper and one green (`apps/mobile/lib/ui/theme.dart`, `workers/api/landing/day23/app.css`).
+- **Medicine is ticked by the person and nobody else.**
+- **All times are Europe/London.**
+
+## What's built
+
+- **The list** (`workers/api/src/list.ts`): a list is the items that make up a day, and they repeat every day. Each item has a title, a time of day (`HH:MM`, UK), a kind (`medicine`, `meal`, `appointment`, `task`), an optional note and a card (`medicine`, `water`, `food`, `walk`, `wash`, `dress`, `out`, `other`). The card picks the icon and is what a tap ticks. Medicine always has both the medicine kind and the medicine card. A new list is seeded with a made-up day anchored on medicine and three meals.
+- **Storage** (`workers/api/src/day_list.ts`): one `DayList` Durable Object per list, keyed by the list's id, which is 22 random characters. It holds the items and, for each UK date, what was ticked, when and by whom. **No accounts:** a list is whoever knows its id, so the links are only for family and carers. That's fine for a first build, not for real people's data.
+- **API** under `/day23/api/v1`:
+  - `POST /lists` starts a seeded list and answers its id with today.
+  - `GET /lists/:id/today` answers `{date, now, items}`: the items in time order with `done`, `doneAt` and `doneBy`, and `now` is the first one not done.
+  - `POST /lists/:id/tap` with `{card, by}` ticks the first thing not done with that card and answers `{ticked, next}`. `by` is a short lowercase word for who ticked: `tap` and `button` are the person, and anyone else (`family`, another app ticking by conversation) gets a 409 `medicine_needs_tap` on the medicine card.
+  - `PUT /lists/:id` with `{items}` is the family replacing the list. Items sent with their `id` keep today's tick.
+  - `GET /lists/:id/export` is the list and every day's history as JSON.
+  - An unknown list is a 404 everywhere. `today` and `tap` are a contract with the Day 21 Worker, which reads and ticks this list (its `src/day23.ts`), so change their shapes on both sides.
+- **Web pages** (`workers/api/landing/day23/`, plain HTML and JavaScript, built for 390px): `/day23/?list=<id>` is the same one-thing view as the app, and `/day23/family?list=<id>` edits the day and shows what's been ticked and when. Both ask the Worker again every ten seconds. `/day23/` with no list offers to start one.
+- **The app** (`apps/mobile/lib/`): `ui/home_screen.dart` is the one screen. On first launch it starts its own list; the family points it at theirs by pasting the list code into the setup panel. `ListController` (`services.dart`) fetches the list every 30 seconds and when the app comes back to the front. Done counts on the phone straight away and is queued until the Worker has heard it, so it works with no signal.
+- **Alarms** (`apps/mobile/lib/escalation/`): `alerts.dart` turns the list into reminders (pure): one per item at its time, for what's left of today and then every item for the next six days, up to 60, because the list repeats and iOS holds 64. `escalation.dart` books them with `flutter_local_notifications` (alarm clock mode on Android with an inexact fallback, time sensitive on iOS). They're rebooked whenever the list is fetched, something is ticked or the test clock moves, so a ticked item loses today's reminder. They fire offline and with the app closed, from the last list the phone fetched.
+- **Setup and test panel** (`apps/mobile/lib/ui/debug_panel.dart`, the cog): shows the list code, copies the family link, follows another list, moves the app's clock ahead of the phone's (booking the reminders that much sooner, so "10s before next reminder" makes the phone's own alarm fire), and lists the reminders with a button to fire one now. On by default for now; `--dart-define=TEST_PANEL=false` leaves it out.
+- **Storage on the phone:** one JSON file (`ListStore`): the list id, the last day fetched, Done presses still to send and the test clock's offset.
+- **Limits:** a `Limiter` Durable Object counts 120 requests a minute per IP, and 10 new lists per IP per UK day.
+
+## How this repo works
+
+- **One API base.** Every route lives under `/day23/api/v1`. The app reads its base from `lib/config.dart`, which defaults to production and takes `--dart-define=API_BASE=...` for local dev.
+- **Tests never reach the network.** The app's tests swap in `http`'s `MockClient` and fake the phone (`test/support/fakes.dart` has both); the Worker's run in the Workers runtime through `@cloudflare/vitest-plugin`. App tests sit in `apps/mobile/test/`, mirroring `lib/`; Worker tests sit next to their source as `*.test.ts`.
+- **CI tests everything, deploys the Worker and releases the Android app.** PRs and pushes to `main` run the Flutter analyze and tests (`app.yml`) and the Worker typecheck and tests (`api.yml`). Merging to `main` deploys the Worker from `api.yml` once its tests pass, and `app-build.yml` publishes a release signed APK as a GitHub Release when the app changed (signed by the `ANDROID_KEYSTORE_*` secrets; without them it skips the release).
+- **App ID:** `com.build40for40.day23` on both platforms, a placeholder until the app has a name.
+- **Real hardware is checked on a phone.** Notifications with the app closed can only be proven on a device, so say in the PR what was tried on which phone.
+
+## Not built yet
+
+- Accounts, or any other lock on a list beyond its id. Needed before real people's data goes in.
+- Deleting a list and its history (the GDPR other half of export).
+- Undoing a tick, and family ticking on someone's behalf.
+- Different lists for different days of the week.
+- Cooking, shopping, food expiry and the budget tracker from the brief.
+- A name. The repo gets renamed once the app has one, and is served at `build40for40.com/<app>/`.
 
 ## Rules
 

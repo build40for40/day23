@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "day23-api",
+  "account_id": "9b4d3e616e55585a0ae844f424717b43",
+  "compatibility_date": "2026-11-04",
+  "main": "src/index.ts",
+  // The two web pages. landing/day23/index.html is the one-thing view at /day23/ and
+  // family.html the family view at /day23/family. The Worker hands anything outside the API
+  // to these files. Rename the folder and the routes when the app has a name.
+  "assets": { "directory": "./landing", "binding": "ASSETS" },
+  "routes": [
+    { "pattern": "build40for40.com/day23", "zone_name": "build40for40.com" },
+    { "pattern": "build40for40.com/day23/*", "zone_name": "build40for40.com" }
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "LIMITER", "class_name": "Limiter" },
+      { "name": "LISTS", "class_name": "DayList" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Limiter", "DayList"] }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true }
+}

@@ -1,0 +1,117 @@
+import 'package:day23/list/uk_time.dart';
+import 'package:day23/main.dart';
+import 'package:day23/services.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'support/fakes.dart';
+
+void main() {
+  setUpAll(initUkTime);
+
+  Future<ListController> open(WidgetTester tester, FakeWorker worker) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final controller = await fakeController(worker: worker);
+    await tester.pumpWidget(Day23App(controller: controller));
+    await tester.pumpAndSettle();
+    return controller;
+  }
+
+  testWidgets('shows the next thing only, with one Done in the middle', (
+    tester,
+  ) async {
+    await open(tester, FakeWorker());
+
+    expect(find.text('Morning tablets'), findsOneWidget);
+    expect(find.text('The blue box by the kettle'), findsOneWidget);
+    expect(find.text('08:00'), findsOneWidget);
+    expect(find.text('Breakfast'), findsNothing);
+    expect(find.byType(TextField), findsNothing);
+
+    final done = tester.getRect(find.byKey(const Key('done')));
+    expect(done.center.dx, 195);
+    expect(done.height, greaterThanOrEqualTo(120));
+    expect(done.left, greaterThan(40));
+    expect(done.bottom, lessThan(844 - 60));
+  });
+
+  testWidgets('Done moves on to the next thing, in the same place', (
+    tester,
+  ) async {
+    final worker = FakeWorker();
+    await open(tester, worker);
+    final before = tester.getRect(find.byKey(const Key('done')));
+
+    await tester.tap(find.byKey(const Key('done')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Breakfast'), findsOneWidget);
+    expect(find.text('Morning tablets'), findsNothing);
+    expect(worker.day.items.first.done, true);
+    expect(tester.getRect(find.byKey(const Key('done'))), before);
+  });
+
+  testWidgets('a missed thing just stays next, with no red and no counts', (
+    tester,
+  ) async {
+    final controller = await fakeController(now: DateTime.utc(2026, 12, 2, 19));
+    await tester.pumpWidget(Day23App(controller: controller));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Morning tablets'), findsOneWidget);
+    expect(
+      find.textContaining(RegExp('missed|late|overdue|[0-9] of')),
+      findsNothing,
+    );
+  });
+
+  testWidgets('is calm when everything is done', (tester) async {
+    await open(
+      tester,
+      FakeWorker(day: fakeDay(done: {'tablets', 'breakfast', 'walk'})),
+    );
+
+    expect(find.text('All done for today'), findsOneWidget);
+    expect(find.byKey(const Key('done')).hitTestable(), findsNothing);
+  });
+
+  testWidgets('offline with a list already fetched, it carries on', (
+    tester,
+  ) async {
+    final worker = FakeWorker();
+    final controller = await open(tester, worker);
+    worker.down = true;
+    await controller.refresh();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Morning tablets'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('done')));
+    await tester.pumpAndSettle();
+    expect(find.text('Breakfast'), findsOneWidget);
+  });
+
+  testWidgets('the setup panel points the phone at the family\'s list', (
+    tester,
+  ) async {
+    final worker = FakeWorker(day: fakeDay(done: {'tablets'}));
+    final controller = await fakeController(worker: worker);
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(Day23App(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('test-panel')));
+    await tester.pumpAndSettle();
+    expect(find.text(worker.listId), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const Key('list-code-field')),
+      'nobody-made-this-list',
+    );
+    await tester.tap(find.byKey(const Key('use-list')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining("Couldn't find that list"), findsOneWidget);
+    expect(controller.listId, worker.listId);
+  });
+}

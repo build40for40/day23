@@ -1,0 +1,58 @@
+name: API
+
+on:
+  pull_request:
+    paths:
+      - workers/api/**
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - .node-version
+      - .github/workflows/api.yml
+  push:
+    branches: [main]
+    paths:
+      - workers/api/**
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - .node-version
+      - .github/workflows/api.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: workers/api
+
+concurrency:
+  group: api-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Typecheck and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: build40for40/actions/setup@v1
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  deploy:
+    name: Deploy to build40for40.com/day23
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: api-deploy
+      cancel-in-progress: false
+    steps:
+      - uses: build40for40/actions/setup@v1
+        id: setup
+      - uses: build40for40/actions/deploy-worker@v1
+        with:
+          api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          working-directory: workers/api
+          package-manager: ${{ steps.setup.outputs.package-manager }}

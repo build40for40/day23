@@ -6,3 +6,31 @@
 node_modules/
 dist/
 .DS_Store
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+build/
+coverage/
+*.iml
+.idea/
+*.log
+
+# Android
+apps/mobile/android/key.properties
+*.jks
+*.keystore
+
+# Flutter generated files
+apps/mobile/android/local.properties
+apps/mobile/android/.gradle/
+apps/mobile/android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
+apps/mobile/ios/Flutter/ephemeral/
+apps/mobile/ios/Flutter/Generated.xcconfig
+apps/mobile/ios/Flutter/flutter_export_environment.sh
+apps/mobile/ios/Runner/GeneratedPluginRegistrant.*
+apps/mobile/ios/Pods/
+apps/mobile/ios/.symlinks/

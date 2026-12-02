@@ -1,0 +1,74 @@
+:root {
+  --paper: #f7f4ec;
+  --card: #ffffff;
+  --ink: #14213d;
+  --soft: #46506a;
+  --line: #c9c3b4;
+  --go: #1f6f4a;
+  --go-ink: #ffffff;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { font-size: 20px; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.35;
+}
+button, input, select { font: inherit; color: inherit; }
+button {
+  border: 0;
+  border-radius: 1rem;
+  background: var(--go);
+  color: var(--go-ink);
+  font-weight: 700;
+  min-height: 3.2rem;
+  padding: 0.6rem 1.2rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:disabled { opacity: 0.55; }
+button.quiet { background: var(--card); color: var(--ink); border: 2px solid var(--ink); }
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 4px solid #f2a900; outline-offset: 3px; }
+a { color: var(--ink); }
+[hidden] { display: none !important; }
+
+/* The one-thing view: the same three rows every day, everything that matters in the middle. */
+.one {
+  min-height: 100dvh;
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: 1.2rem 1.6rem;
+  display: grid;
+  grid-template-rows: 3rem 1fr 3rem;
+  text-align: center;
+}
+.one .when { align-self: center; font-size: 1.1rem; color: var(--soft); font-variant-numeric: tabular-nums; }
+.one .middle { align-self: center; display: grid; justify-items: center; gap: 0.9rem; }
+.one .icon { font-size: 6rem; line-height: 1.1; }
+.one h1 { margin: 0; font-size: 1.9rem; line-height: 1.15; overflow-wrap: anywhere; min-height: 6.6rem; display: grid; align-content: center; }
+.one .note { margin: 0; font-size: 1.15rem; color: var(--soft); min-height: 4.7rem; }
+.one #done { width: min(100%, 17rem); min-height: 6rem; font-size: 2rem; border-radius: 1.6rem; margin-top: 0.8rem; }
+.one .foot { align-self: center; font-size: 0.8rem; color: var(--soft); }
+
+/* The family view. */
+.family { max-width: 34rem; margin: 0 auto; padding: 1rem 0.8rem 4rem; }
+.family h1 { font-size: 1.5rem; margin: 0.4rem 0 0.2rem; }
+.family h2 { font-size: 1.1rem; margin: 1.6rem 0 0.5rem; }
+.family p { margin: 0.3rem 0; color: var(--soft); font-size: 0.85rem; }
+.row { background: var(--card); border: 2px solid var(--line); border-radius: 0.8rem; padding: 0.7rem; margin: 0.6rem 0; display: grid; gap: 0.5rem; }
+.row .status { font-size: 0.85rem; font-weight: 700; }
+.row .status.waiting { font-weight: 400; color: var(--soft); }
+.row .top { display: grid; grid-template-columns: 6.2rem 1fr; gap: 0.5rem; }
+.row .mid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.row input, .row select { width: 100%; min-width: 0; min-height: 2.6rem; padding: 0.3rem 0.5rem; border: 2px solid var(--soft); border-radius: 0.5rem; background: var(--card); font-size: 0.9rem; }
+.row label { display: grid; gap: 0.15rem; font-size: 0.7rem; color: var(--soft); }
+.row .remove { min-height: 2.4rem; font-size: 0.8rem; justify-self: start; }
+.bar { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1rem 0; }
+.bar button { font-size: 0.95rem; }
+#message { font-weight: 700; color: var(--ink); min-height: 1.4rem; font-size: 0.9rem; }
+.links { display: grid; gap: 0.5rem; }
+.links a { overflow-wrap: anywhere; font-size: 0.85rem; }

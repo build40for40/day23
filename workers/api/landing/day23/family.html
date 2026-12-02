@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Day 23: the family view</title>
+<link rel="stylesheet" href="/day23/app.css">
+</head>
+<body>
+<main class="family">
+  <h1>Today's list</h1>
+  <p id="date"></p>
+  <p>Times are UK time. This page checks for ticks every few seconds.</p>
+  <div id="rows"></div>
+  <div class="bar">
+    <button id="add" class="quiet" type="button">Add something</button>
+    <button id="save" type="button">Save the list</button>
+  </div>
+  <p id="message" role="status"></p>
+
+  <h2>Links</h2>
+  <div class="links">
+    <a id="person-link">Their one-thing page</a>
+    <a id="export-link">Download the list and its history (JSON)</a>
+    <p>Anyone with these links can see and change this list, so only share them with family and carers.</p>
+    <p>List code for the phone app: <strong id="code"></strong></p>
+    <button id="copy" class="quiet" type="button">Copy the list code</button>
+  </div>
+</main>
+<template id="row">
+  <div class="row">
+    <div class="status waiting"></div>
+    <div class="top">
+      <label>Time<input class="time" type="time" required></label>
+      <label>What<input class="title" type="text" maxlength="60" required></label>
+    </div>
+    <div class="mid">
+      <label>Kind<select class="kind"></select></label>
+      <label>Icon<select class="card"></select></label>
+    </div>
+    <label>A few extra words (optional)<input class="note" type="text" maxlength="160"></label>
+    <button class="remove quiet" type="button">Remove</button>
+  </div>
+</template>
+<script src="/day23/family.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "day23-api", "runtimeExecutable": "pnpm", "runtimeArgs": ["--dir", "workers/api", "dev"], "port": 8787 }
+  ]
+}

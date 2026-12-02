@@ -124,20 +124,22 @@
 
   "typography": {
     "faces": [
-      { "family": "Atkinson Hyperlegible Next", "weights": [300, 400, 700], "source": "Google Fonts", "why": "Made by the Braille Institute so letters and numbers can't be mixed up" }
+      { "family": "Atkinson Hyperlegible", "weights": [400, 700], "source": "Google Fonts", "use": "Every word", "why": "Made by the Braille Institute so letters and numbers can't be mixed up" },
+      { "family": "The phone's own font (system-ui)", "weights": [300], "source": "Already on the device", "use": "The big clock only", "why": "From the Day clock design: a big light clock reads as a clock, calm and familiar, with plain zeros" }
     ],
     "scale": [
-      { "role": "Clock", "face": "Atkinson Hyperlegible Next", "weight": 300, "size": "96px to 168px", "lineHeight": 0.95, "tracking": "-0.035em", "figures": "tabular" },
-      { "role": "The one thing", "face": "Atkinson Hyperlegible Next", "weight": 700, "size": "44px to 56px", "lineHeight": 1.05, "tracking": "-0.02em" },
-      { "role": "Day", "face": "Atkinson Hyperlegible Next", "weight": "700 + 400", "size": "26px to 40px", "lineHeight": 1.1 },
-      { "role": "Note", "face": "Atkinson Hyperlegible Next", "weight": 400, "size": "24px to 28px", "lineHeight": 1.35 },
-      { "role": "Button", "face": "Atkinson Hyperlegible Next", "weight": 700, "size": "32px to 40px", "lineHeight": 1 },
-      { "role": "Label", "face": "Atkinson Hyperlegible Next", "weight": 700, "size": "18px", "case": "uppercase", "tracking": "0.16em" },
-      { "role": "Family view body", "face": "Atkinson Hyperlegible Next", "weight": 400, "size": "18px to 20px", "lineHeight": 1.5 }
+      { "role": "Clock", "face": "The phone's own font (system-ui)", "weight": 300, "size": "9% of a landscape screen's width, 24% of a portrait one (about 94px on a phone)", "lineHeight": 1, "tracking": "-0.02em", "figures": "tabular" },
+      { "role": "The one thing", "face": "Atkinson Hyperlegible", "weight": 700, "size": "about 37px on a phone to 80px on a tablet", "lineHeight": 1.02, "tracking": "-0.02em" },
+      { "role": "Day", "face": "Atkinson Hyperlegible", "weight": "700 + 400", "size": "the body size, beside the clock", "lineHeight": 1.15 },
+      { "role": "Note", "face": "Atkinson Hyperlegible", "weight": 400, "size": "the body size, 21px on a phone", "lineHeight": 1.25 },
+      { "role": "Button", "face": "Atkinson Hyperlegible", "weight": 700, "size": "1.25 times the body size", "lineHeight": 1 },
+      { "role": "Label", "face": "Atkinson Hyperlegible", "weight": 700, "size": "18px", "case": "uppercase", "tracking": "0.16em" },
+      { "role": "Family view body", "face": "Atkinson Hyperlegible", "weight": 400, "size": "18px to 20px", "lineHeight": 1.5 }
     ],
     "rules": [
       "Nothing on the person's screen is smaller than 18px. Family screens never go below 16px",
-      "Light (300) only for the clock, at 96px and up. Every other word is Regular or Bold",
+      "Three sizes on the person's screen: the clock, the one thing, and one body size for everything else",
+      "The clock alone is in the phone's own font, Light (300). Every word is Atkinson Hyperlegible, Regular or Bold",
       "Sentence case everywhere. Capitals only for tiny tracked labels like NOW",
       "Times are 24 hour, UK time, with tabular figures: 08:00, 13:00, 19:30"
     ]
@@ -250,7 +252,7 @@
       "Who picks the finish, the person or the family? We think the person",
       "Does the night face start at a fixed 8pm, or at sunset?",
       "Today's app and web pages still use navy, yellow and the system font. They move to these tokens",
-      "Test the light 104px clock and the slice with the first user before locking them",
+      "Test the light clock with the first user before locking it",
       "The logo is a draft. The landing page at /tick is live, but the app itself is still at /day23 until the rename"
     ]
   }

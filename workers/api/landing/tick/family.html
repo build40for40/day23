@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Tick: the family view</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="family.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="var(--oxblood)"/><path d="M16.2 17.4L24 25.2L35.2 11.6" fill="none" stroke="var(--paper)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="25.2" r="2.6" fill="var(--paper)"/><path d="M24 4.8v2.6M24 40.6v2.6M4.8 24h2.6M40.6 24h2.6" stroke="var(--brass)" stroke-width="2.4" stroke-linecap="round"/></svg>tick</h1>
+    <p>One thing at a time on their phone. The family writes the day.</p>
+  </header>
+
+  <section class="family" id="start" hidden>
+    <h2>Start a list</h2>
+    <p class="sub">We'll fill in a made up day to get you going: medicine and three meals. Change anything you like.</p>
+    <button class="primary" id="new-list" type="button">Start a list</button>
+
+    <form id="open-form" novalidate>
+      <h2 style="margin-top: 24px">Already have one?</h2>
+      <p class="sub">Paste its link, or type the code from Tick's setup on their phone.</p>
+      <label class="field">List code or link
+        <input id="open-code" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="22 letters and numbers">
+      </label>
+      <button class="primary" type="submit">Open the list</button>
+    </form>
+    <p class="message" id="start-message" role="status"></p>
+  </section>
+
+  <section class="family" id="day" hidden>
+    <h2 id="heading">Today</h2>
+    <p class="sub" id="sub">Tick things off for them, tap one to change it, or add something. Their phone picks it up within a minute.</p>
+    <ul class="items" id="items" aria-live="polite"></ul>
+    <p class="message" id="message" role="status"></p>
+
+    <form class="add" id="item-form" novalidate>
+      <h3 id="form-title">Add something</h3>
+      <label>What
+        <input id="what" maxlength="60" placeholder="Pack the warm jacket" autocomplete="off" autocapitalize="sentences">
+      </label>
+      <div class="row2">
+        <label>When
+          <input id="when" type="time" value="12:00">
+        </label>
+      </div>
+      <label>A note for them (optional)
+        <input id="note" maxlength="160" placeholder="The blue box by the kettle" autocomplete="off" autocapitalize="sentences">
+      </label>
+      <span class="pick" id="pick-label">Picture</span>
+      <div class="cards" id="cards" role="group" aria-labelledby="pick-label"></div>
+      <button class="primary" id="form-submit" type="submit">Add to every day</button>
+      <button class="secondary" id="form-cancel" type="button" hidden>Cancel</button>
+      <p class="message" id="form-message" role="status"></p>
+    </form>
+    <p class="fine">Times are UK time. This page checks for ticks every few seconds.</p>
+  </section>
+
+  <section class="family" id="phone" hidden>
+    <h2>Put it on their phone</h2>
+    <p class="sub">Open Tick on their phone, tap the cog and paste this code.</p>
+    <p class="code" id="code"></p>
+    <div class="buttons">
+      <button class="sq wide" id="copy-code" type="button">Copy the code</button>
+      <button class="sq wide" id="copy-link" type="button">Copy this page's link</button>
+    </div>
+    <p class="message" id="phone-message" role="status"></p>
+    <ul class="links">
+      <li><a id="person-link">Their one thing at a time page</a></li>
+      <li><a id="export-link" download>Download the list and its history</a></li>
+      <li><a href="family">Open a different list</a></li>
+    </ul>
+    <p class="fine">Anyone with the code or the link can see and change this list, so keep them to family and carers. Save the link: it's the way back here.</p>
+  </section>
+</div>
+<script src="icons.js" defer></script>
+<script src="family.js" defer></script>
+</body>
+</html>

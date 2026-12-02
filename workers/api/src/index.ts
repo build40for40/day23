@@ -11,9 +11,21 @@ const LIST_ID = /^[A-Za-z0-9_-]{16,64}$/;
 const STICKER = /^\/day23\/t\/[^/]+\/?$/;
 const NO_STORE = { "Cache-Control": "no-store" };
 
+/** The pages moved to /tick, so links already shared to the /day23 pages still land somewhere. */
+function movedPage({ pathname, searchParams }: URL): string | null {
+  const list = searchParams.get("list");
+  const query = list ? `?list=${encodeURIComponent(list)}` : "";
+  if (pathname === "/day23" || pathname === "/day23/") return list ? `/tick/today${query}` : "/tick/family";
+  if (pathname === "/day23/family" || pathname === "/day23/family/") return `/tick/family${query}`;
+  return null;
+}
+
 export default {
   async fetch(request, env): Promise<Response> {
-    const { pathname } = new URL(request.url);
+    const url = new URL(request.url);
+    const { pathname } = url;
+    const moved = movedPage(url);
+    if (moved) return Response.redirect(new URL(moved, url).toString(), 301);
     if (STICKER.test(pathname)) return env.ASSETS.fetch(new URL("/day23/sticker", request.url));
     if (!pathname.startsWith(`${API_ROOT}/`) && pathname !== API_ROOT) return env.ASSETS.fetch(request);
     try {

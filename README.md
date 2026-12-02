@@ -9,11 +9,12 @@ apps/mobile/          Flutter app: the one-thing screen, alarms, setup and test 
   lib/list/           the day's list, UK time, JSON store
   lib/escalation/     a reminder per item and scheduling them
   lib/api/            the Worker's list routes
-  lib/ui/             screens: the one-thing view, the family view, the setup panel
+  lib/ui/             screens: the one-thing view and the setup panel
 workers/api/          Worker at build40for40.com/day23/api/v1: lists in a Durable Object each
 workers/api/landing/  The web pages, served by the same Worker
-  day23/index.html    /day23/?list=<id>        the one-thing view
-  day23/family.html   /day23/family?list=<id>  edit the day, see what's ticked
+  tick/index.html     /tick/                     the landing page
+  tick/today.html     /tick/today?list=<id>      the one-thing view, the same face as the app
+  tick/family.html    /tick/family?list=<id>     the family view: write the day, see what's ticked
 pnpm-workspace.yaml   pnpm workspace: one lockfile for every JS and TS package
 .github/workflows/    CI, filtered by path
 ```
@@ -35,7 +36,7 @@ Start the Worker, then open the pages or point the app at it:
 
 ```sh
 cd workers/api && pnpm dev                                                # :8787
-open http://localhost:8787/day23/                                         # start a list, land on its family page
+open http://localhost:8787/tick/family                                     # start a list, land on its family page
 cd apps/mobile && flutter run --dart-define=API_BASE=http://localhost:8787/day23/api/v1
 ```
 

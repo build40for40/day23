@@ -187,46 +187,6 @@ void main() {
     expect(find.text('✓ Short walk'), findsNothing);
   });
 
-  testWidgets('the family view shows ticks, guesses the picture and adds', (
-    tester,
-  ) async {
-    final worker = FakeWorker(day: fakeDay(done: {'tablets'}));
-    await open(tester, worker);
-
-    await tester.tap(find.byKey(const Key('test-panel')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('open-family')));
-    await tester.pumpAndSettle();
-
-    expect(find.text('08:00 Morning tablets'), findsOneWidget);
-    expect(find.text('✓ 08:05, by them'), findsOneWidget);
-    expect(find.text('Not done yet'), findsNWidgets(2));
-
-    await tester.enterText(
-      find.byKey(const Key('add-title')),
-      'Evening shower',
-    );
-    await tester.pump();
-    final wash = find.byKey(const Key('card-wash'));
-    expect(tester.widget<ChoiceChip>(wash).selected, true);
-
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('add')),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.ensureVisible(find.byKey(const Key('add')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('add')));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Added to every day.'), findsOneWidget);
-    expect(
-      worker.day.items.map((i) => (i.title, i.time, i.card)),
-      contains(('Evening shower', '12:00', 'wash')),
-    );
-  });
-
   testWidgets(
     'over the lock it only offers Done, and locking shuts the panel',
     (tester) async {
@@ -239,16 +199,13 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('test-panel')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('open-family')));
-      await tester.pumpAndSettle();
 
       locked.value = true;
       await tester.pumpAndSettle();
 
       expect(find.text('Morning tablets'), findsOneWidget);
       expect(find.byKey(const Key('test-panel')), findsNothing);
-      expect(find.byKey(const Key('open-family')), findsNothing);
-      expect(find.byKey(const Key('add-title')), findsNothing);
+      expect(find.byKey(const Key('always-on-lock')), findsNothing);
 
       await tester.tap(find.byKey(const Key('done')));
       await tester.pumpAndSettle();

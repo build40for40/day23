@@ -24,14 +24,21 @@ async function newList(): Promise<{ id: string } & Today> {
 const tap = async (id: string, card: string, by?: string, itemId?: string) => send("POST", `/lists/${id}/tap`, { card, by, id: itemId });
 
 describe("web pages", () => {
-  it("serves the one-thing view and the family view, and leaves the API alone", async () => {
-    const person = await SELF.fetch("https://build40for40.com/day23/");
+  it("serves the one-thing view and the family view under /tick, and leaves the API alone", async () => {
+    const person = await SELF.fetch("https://build40for40.com/tick/today?list=abc");
     expect(person.status).toBe(200);
     expect(await person.text()).toContain('id="done"');
-    const family = await SELF.fetch("https://build40for40.com/day23/family");
+    const family = await SELF.fetch("https://build40for40.com/tick/family");
     expect(family.status).toBe(200);
-    expect(await family.text()).toContain('id="save"');
+    expect(await family.text()).toContain('id="item-form"');
     expect((await call("/health")).status).toBe(200);
+  });
+
+  it("sends the old /day23 pages to their new homes, keeping the list", async () => {
+    const moved = async (path: string) => (await SELF.fetch(`https://build40for40.com${path}`, { redirect: "manual" })).headers.get("Location");
+    expect(await moved("/day23/?list=abc")).toBe("https://build40for40.com/tick/today?list=abc");
+    expect(await moved("/day23/family?list=abc")).toBe("https://build40for40.com/tick/family?list=abc");
+    expect(await moved("/day23")).toBe("https://build40for40.com/tick/family");
   });
 
   it("answers a sticker's link with a page that ticks nothing", async () => {

@@ -8,7 +8,6 @@ import '../escalation/alerts.dart';
 import '../escalation/phone_lock.dart';
 import '../list/uk_time.dart';
 import '../services.dart';
-import 'family_screen.dart';
 import 'stickers_screen.dart';
 import 'theme.dart';
 
@@ -169,22 +168,6 @@ class _DebugPanelState extends State<DebugPanel> {
         children: [
           Text('Setup and test panel', style: text.bodyLarge),
           const SizedBox(height: 12),
-          SizedBox(
-            height: 56,
-            child: FilledButton(
-              key: const Key('open-family'),
-              onPressed: () {
-                final navigator = Navigator.of(context);
-                navigator.pop();
-                navigator.push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => FamilyScreen(controller: _c),
-                  ),
-                );
-              },
-              child: const Text('Family view: edit the day, see ticks'),
-            ),
-          ),
           SwitchListTile(
             key: const Key('always-on-lock'),
             contentPadding: EdgeInsets.zero,

@@ -4,14 +4,14 @@
   "account_id": "9b4d3e616e55585a0ae844f424717b43",
   "compatibility_date": "2026-11-04",
   "main": "src/index.ts",
-  // The two web pages. landing/day23/index.html is the one-thing view at /day23/ and
-  // family.html the family view at /day23/family. The Worker hands anything outside the API
-  // to these files. Rename the folder and the routes when the app has a name.
+  // The web pages live in landing/tick/: the landing page at /tick/, the one-thing view at
+  // /tick/today and the family view at /tick/family. The API stays under /day23/api until the
+  // rename, and the Worker sends the old /day23 page links on to /tick.
   "assets": { "directory": "./landing", "binding": "ASSETS" },
   "routes": [
     { "pattern": "build40for40.com/day23", "zone_name": "build40for40.com" },
     { "pattern": "build40for40.com/day23/*", "zone_name": "build40for40.com" },
-    // The Tick landing page, landing/tick/, until the app itself moves to /tick
+    // The landing page, the one-thing view and the family view
     { "pattern": "build40for40.com/tick", "zone_name": "build40for40.com" },
     { "pattern": "build40for40.com/tick/*", "zone_name": "build40for40.com" }
   ],

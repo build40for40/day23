@@ -24,7 +24,7 @@ void main() {
     ]);
   });
 
-  test('sends the card and who pressed', () async {
+  test('sends the card, which item and who ticked', () async {
     late http.Request sent;
     final api = ApiClient(
       base: Uri.parse('https://build40for40.com/day23/api/v1'),
@@ -36,6 +36,9 @@ void main() {
     await api.tap('fake-list-0123456789', 'food');
     expect(sent.url.path, '/day23/api/v1/lists/fake-list-0123456789/tap');
     expect(jsonDecode(sent.body), {'card': 'food', 'by': 'button'});
+
+    await api.tap('fake-list-0123456789', 'food', itemId: 'lunch', by: 'tap');
+    expect(jsonDecode(sent.body), {'card': 'food', 'by': 'tap', 'id': 'lunch'});
   });
 
   test('tells no signal apart from an answer it did not like', () async {

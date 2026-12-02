@@ -6,6 +6,7 @@ import 'package:day23/escalation/alerts.dart';
 import 'package:day23/escalation/escalation.dart';
 import 'package:day23/list/day_list.dart';
 import 'package:day23/list/list_store.dart';
+import 'package:day23/nfc/stickers.dart';
 import 'package:day23/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -46,6 +47,9 @@ class FakeWorker {
   var down = false;
   final requests = <String>[];
 
+  /// The body of every tap the Worker heard.
+  final taps = <Map<String, Object?>>[];
+
   ApiClient get api => ApiClient(
     base: Uri.parse('https://build40for40.com/day23/api/v1'),
     client: MockClient(_handle),
@@ -62,10 +66,17 @@ class FakeWorker {
       return _json({'error': 'not_found'}, 404);
     }
     if (path.endsWith('/tap')) {
-      final card = (jsonDecode(request.body) as Map)['card'];
+      final body = (jsonDecode(request.body) as Map).cast<String, Object?>();
+      taps.add(body);
+      final by = body['by']! as String;
       for (final item in day.items) {
-        if (!item.done && item.card == card) {
-          day = day.ticking(item.id, DateTime.utc(2026, 12, 2, 9));
+        final wanted = body['id'] == null
+            ? !item.done && item.card == body['card']
+            : item.id == body['id'];
+        if (wanted) {
+          if (!item.done) {
+            day = day.ticking(item.id, DateTime.utc(2026, 12, 2, 9), by: by);
+          }
           break;
         }
       }
@@ -144,11 +155,63 @@ class FakeEscalation implements Escalation {
   Stream<AlertPayload> get taps => _taps.stream;
 }
 
+/// NFC, faked. [tap] is the phone touching one of our stickers, [touch]
+/// any tag by id, and [tags] is what each fake sticker holds. A write meets
+/// the sticker [nextTag].
+class FakeStickers implements Stickers {
+  FakeStickers({this.nfc = NfcStatus.ready});
+
+  NfcStatus nfc;
+  final writes = <String>[];
+  final tags = <String, String?>{};
+  var nextTag = 'sticker-1';
+  final _seen = StreamController<StickerSeen>.broadcast();
+
+  void tap(String card) => _seen.add(StickerSeen(card: card));
+
+  /// [tagId] touched, holding whatever [tags] says. Unknown ids are foreign.
+  void touch(String tagId) => _seen.add(
+    StickerSeen(
+      tagId: tagId,
+      card: tags[tagId],
+      blank: tags.containsKey(tagId) && tags[tagId] == null,
+    ),
+  );
+
+  @override
+  Future<NfcStatus> status() async => nfc;
+
+  @override
+  Stream<StickerSeen> get seen => _seen.stream;
+
+  @override
+  Future<void> start() async {}
+
+  @override
+  Future<StickerWritten> write(String card, {String? replacing}) async {
+    final id = nextTag;
+    final current = tags[id];
+    if (current == card) {
+      return (outcome: StickerWrite.same, tagId: id, card: card);
+    }
+    if (current != null && replacing != id) {
+      return (outcome: StickerWrite.holdsOther, tagId: id, card: current);
+    }
+    tags[id] = card;
+    writes.add(card);
+    return (outcome: StickerWrite.written, tagId: id, card: card);
+  }
+
+  @override
+  Future<void> cancelWrite() async {}
+}
+
 /// A controller with fakes everywhere, its clock at [now]: 07:00 UK time
 /// on the made-up day unless told otherwise.
 Future<ListController> fakeController({
   FakeWorker? worker,
   FakeEscalation? escalation,
+  FakeStickers? stickers,
   JsonFile? file,
   DateTime? now,
   DateTime Function()? clock,
@@ -162,6 +225,7 @@ Future<ListController> fakeController({
       store: store,
       api: (worker ?? FakeWorker()).api,
       escalation: escalation ?? FakeEscalation(),
+      stickers: stickers ?? FakeStickers(),
       clock: clock ?? () => fixed,
     ),
     askPermissions: askPermissions,

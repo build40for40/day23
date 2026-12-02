@@ -21,7 +21,7 @@ async function newList(): Promise<{ id: string } & Today> {
   return response.json();
 }
 
-const tap = async (id: string, card: string, by?: string) => send("POST", `/lists/${id}/tap`, { card, by });
+const tap = async (id: string, card: string, by?: string, itemId?: string) => send("POST", `/lists/${id}/tap`, { card, by, id: itemId });
 
 describe("web pages", () => {
   it("serves the one-thing view and the family view under /tick, and leaves the API alone", async () => {
@@ -39,6 +39,14 @@ describe("web pages", () => {
     expect(await moved("/day23/?list=abc")).toBe("https://build40for40.com/tick/today?list=abc");
     expect(await moved("/day23/family?list=abc")).toBe("https://build40for40.com/tick/family?list=abc");
     expect(await moved("/day23")).toBe("https://build40for40.com/tick/family");
+  });
+
+  it("answers a sticker's link with a page that ticks nothing", async () => {
+    for (const path of ["/day23/t/medicine", "/day23/t/water/"]) {
+      const page = await SELF.fetch(`https://build40for40.com${path}`);
+      expect(page.status).toBe(200);
+      expect(await page.text()).toContain("This sticker works with the app");
+    }
   });
 });
 
@@ -95,6 +103,32 @@ describe("a list", () => {
     const ticked: TapResult = await (await tap(id, "medicine", "button")).json();
     expect(ticked.ticked).toMatchObject({ title: "Morning tablets", doneBy: "button" });
     expect(ticked.next).toMatchObject({ title: "Breakfast" });
+  });
+
+  it("ticks the one item it's given, even when an earlier one with that card is waiting", async () => {
+    const list = await newList();
+    const lunch = list.items.find((item) => item.title === "Lunch")!;
+    const result: TapResult = await (await tap(list.id, "food", "tap", lunch.id)).json();
+    expect(result.ticked).toMatchObject({ title: "Lunch", done: true, doneBy: "tap" });
+
+    const again: TapResult = await (await tap(list.id, "food", "button", lunch.id)).json();
+    expect(again.ticked).toMatchObject({ title: "Lunch", doneBy: "tap" });
+
+    const today: Today = await (await call(`/lists/${list.id}/today`)).json();
+    expect(today.items.filter((item) => item.done).map((item) => item.title)).toEqual(["Lunch"]);
+  });
+
+  it("refuses an item that isn't there or isn't that card, and still guards medicine", async () => {
+    const list = await newList();
+    const tablets = list.items.find((item) => item.card === "medicine")!;
+    const missing = await tap(list.id, "food", "tap", "not-on-this-list");
+    expect(missing.status).toBe(404);
+    expect(await missing.json()).toMatchObject({ error: "no_item" });
+    const wrong = await tap(list.id, "food", "tap", tablets.id);
+    expect(wrong.status).toBe(409);
+    expect(await wrong.json()).toMatchObject({ error: "wrong_card" });
+    expect((await tap(list.id, "medicine", "family", tablets.id)).status).toBe(409);
+    expect(await (await tap(list.id, "food", "tap", "no spaces")).json()).toEqual({ error: "bad_id" });
   });
 
   it("refuses a card or a ticker it doesn't know", async () => {

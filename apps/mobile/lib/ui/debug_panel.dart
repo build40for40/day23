@@ -8,6 +8,7 @@ import '../escalation/alerts.dart';
 import '../escalation/phone_lock.dart';
 import '../list/uk_time.dart';
 import '../services.dart';
+import 'stickers_screen.dart';
 import 'theme.dart';
 
 /// Whether the setup and test panel is built in. On for now, while the
@@ -64,8 +65,8 @@ class TestClockBanner extends StatelessWidget {
 }
 
 /// For the family and the team, never the person: which list this phone
-/// follows, and the tools for trying the reminders by hand (move the app's
-/// clock, see what's booked, fire one now).
+/// follows, making stickers, and the tools for trying the reminders by hand
+/// (move the app's clock, see what's booked, fire one now).
 class DebugPanel extends StatefulWidget {
   const DebugPanel({super.key, required this.controller});
 
@@ -229,6 +230,7 @@ class _DebugPanelState extends State<DebugPanel> {
               padding: const EdgeInsets.only(top: 8),
               child: Text(_message, key: const Key('panel-message')),
             ),
+          StickersEntry(controller: _c),
           const Label('Clock'),
           Text(
             'App ${ukClock(now)}:${now.second.toString().padLeft(2, '0')} · '

@@ -33,6 +33,11 @@ void main() {
     await c.done();
 
     expect(worker.day.items.first.done, true);
+    expect(worker.taps.single, {
+      'card': 'medicine',
+      'by': 'button',
+      'id': 'tablets',
+    });
     expect(c.next?.title, 'Breakfast');
     expect(
       escalation.scheduled.where(
@@ -59,6 +64,11 @@ void main() {
 
     expect(worker.day.items.first.done, true);
     expect(worker.requests.where((r) => r.endsWith('/tap')), hasLength(1));
+    expect(worker.taps.single, {
+      'card': 'medicine',
+      'by': 'button',
+      'id': 'tablets',
+    });
     expect(escalation.nextUp?.payload.itemId, 'breakfast');
     expect(escalation.permissionsAsked, 0);
   });
@@ -155,6 +165,22 @@ void main() {
     expect(c2.next?.title, 'Breakfast');
   });
 
+  test('a family undo after an offline tick stays undone', () async {
+    final worker = FakeWorker();
+    final c = await fakeController(worker: worker);
+    await c.refresh();
+
+    worker.down = true;
+    await c.done();
+    worker.down = false;
+    expect(await c.setDone('tablets', done: false), isNull);
+    await c.refresh();
+
+    expect(worker.taps.single['id'], 'tablets');
+    expect(worker.day.items.first.done, false);
+    expect(c.next?.title, 'Morning tablets');
+  });
+
   test('a tick can be undone, and medicine is theirs to tick', () async {
     final worker = FakeWorker();
     final escalation = FakeEscalation();
@@ -184,4 +210,79 @@ void main() {
     expect(escalation.skew, c.clockSkew);
     expect(escalation.scheduled.first.at.difference(c.now).inSeconds, 10);
   });
+
+  test(
+    'a sticker ticks the thing due as the person, offline too, by its id',
+    () async {
+      final worker = FakeWorker();
+      final file = MemoryJsonFile();
+      final c = await fakeController(
+        worker: worker,
+        file: file,
+        now: DateTime.utc(2026, 12, 2, 8, 20),
+      );
+      await c.refresh();
+
+      worker.down = true;
+      await c.sticker('food');
+      expect(c.next?.title, 'Morning tablets');
+      expect(c.today?.items[1].doneBy, 'tap');
+      expect(c.notice, '✓ Breakfast');
+      expect(c.asking, isNull);
+
+      worker.down = false;
+      final reopened = await fakeController(worker: worker, file: file);
+      await reopened.refresh();
+      expect(worker.taps.single, {
+        'card': 'food',
+        'by': 'tap',
+        'id': 'breakfast',
+      });
+      expect(worker.day.items[1].doneBy, 'tap');
+      c.dispose();
+    },
+  );
+
+  test('a sticker that is not sure asks, and only Yes ticks', () async {
+    final worker = FakeWorker();
+    final c = await fakeController(
+      worker: worker,
+      now: DateTime.utc(2026, 12, 2, 11),
+    );
+    await c.refresh();
+
+    await c.sticker('walk');
+    expect(c.asking?.id, 'walk');
+    c.notYet();
+    expect(c.asking, isNull);
+    expect(worker.taps, isEmpty);
+
+    await c.sticker('walk');
+    await c.yes();
+    expect(c.asking, isNull);
+    expect(worker.taps.single, {'card': 'walk', 'by': 'tap', 'id': 'walk'});
+    c.dispose();
+  });
+
+  test(
+    'a double read ticks once, and a card with nothing left says so',
+    () async {
+      final worker = FakeWorker();
+      final c = await fakeController(
+        worker: worker,
+        now: DateTime.utc(2026, 12, 2, 8),
+      );
+      await c.refresh();
+
+      await c.sticker('medicine');
+      await c.sticker('medicine');
+      expect(worker.taps, hasLength(1));
+      expect(c.asking, isNull);
+
+      await c.sticker('wash');
+      expect(c.notice, 'Nothing to tick for that one.');
+      expect(worker.taps, hasLength(1));
+      c.dispose();
+    },
+  );
 }

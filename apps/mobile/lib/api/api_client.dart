@@ -41,9 +41,19 @@ class ApiClient {
   Future<Today> today(String listId) async =>
       Today.fromJson(await _send('GET', '/lists/$listId/today'));
 
-  /// Ticks the first thing still to do with [card], as the person.
-  Future<void> tap(String listId, String card) =>
-      _send('POST', '/lists/$listId/tap', {'card': card, 'by': 'button'});
+  /// Ticks [itemId], or without it the first thing still to do with
+  /// [card]. [by] is `button` for Done and `tap` for a sticker, both the
+  /// person.
+  Future<void> tap(
+    String listId,
+    String card, {
+    String? itemId,
+    String by = 'button',
+  }) => _send('POST', '/lists/$listId/tap', {
+    'card': card,
+    'by': by,
+    'id': ?itemId,
+  });
 
   /// Ticks or unticks one item, as the family.
   Future<Today> setDone(

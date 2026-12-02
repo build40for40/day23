@@ -6,6 +6,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.nfc.NfcAdapter
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
@@ -16,10 +17,13 @@ import io.flutter.plugin.common.MethodChannel
 /**
  * Shows over the lock screen when a reminder brings it there, or all the time
  * when the family has switched that on, and tells Flutter whether the phone
- * is locked so that only Done is reachable then.
+ * is locked so that only Done is reachable then. Also hands Dart the sticker
+ * link and tag id that opened the app, and any that reopens it.
  */
 class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
+    private var stickers: MethodChannel? = null
+    private var launchLink: Map<String, String?>? = null
 
     private val keyguard by lazy { getSystemService(KeyguardManager::class.java) }
 
@@ -39,6 +43,7 @@ class MainActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         if (alwaysOn()) overLock(true, wake = false)
         fromReminder(intent)
+        if (savedInstanceState == null) launchLink = stickerLink(intent)
         super.onCreate(savedInstanceState)
         LockScreenService.sync(this)
         val filter = IntentFilter().apply {
@@ -56,6 +61,7 @@ class MainActivity : FlutterActivity() {
     override fun onNewIntent(intent: Intent) {
         fromReminder(intent)
         super.onNewIntent(intent)
+        stickerLink(intent)?.let { stickers?.invokeMethod("link", it) }
     }
 
     override fun onStart() {
@@ -95,6 +101,16 @@ class MainActivity : FlutterActivity() {
                 }
             }
         }
+        stickers = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "day23/stickers").apply {
+            setMethodCallHandler { call, result ->
+                if (call.method == "launchLink") {
+                    result.success(launchLink)
+                    launchLink = null
+                } else {
+                    result.notImplemented()
+                }
+            }
+        }
     }
 
     private fun locked() = keyguard.isKeyguardLocked
@@ -115,6 +131,13 @@ class MainActivity : FlutterActivity() {
                 getSystemService(NotificationManager::class.java).cancel(LockScreenService.LAUNCH_ID)
             }
         }
+    }
+
+    private fun stickerLink(intent: Intent?): Map<String, String?>? {
+        if (intent?.action != NfcAdapter.ACTION_NDEF_DISCOVERED) return null
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return null
+        val id = intent.getByteArrayExtra(NfcAdapter.EXTRA_ID)?.joinToString("") { "%02x".format(it) }
+        return mapOf("link" to intent.dataString, "id" to id)
     }
 
     private fun overLock(on: Boolean, wake: Boolean) {

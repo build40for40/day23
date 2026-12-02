@@ -38,15 +38,22 @@ export class DayList extends DurableObject<Env> {
     return today(date, items, await this.ticks(date));
   }
 
-  /** Ticks the first thing still to do with [card]. Null for no list, "refused" for medicine ticked by someone else. */
-  async tap(card: Card, by: DoneBy, now: number): Promise<TapResult | "refused" | null> {
+  /**
+   * Ticks [itemId], or without it the first thing still to do with [card]. Null for no list,
+   * "refused" for medicine ticked by someone else, "no_item" or "wrong_card" for an [itemId]
+   * that isn't on the list or isn't that card.
+   */
+  async tap(card: Card, by: DoneBy, now: number, itemId?: string): Promise<TapResult | "refused" | "no_item" | "wrong_card" | null> {
     const items = await this.items();
     if (!items) return null;
     if (!mayTick(card, by)) return "refused";
     const date = ukDate(new Date(now));
     const ticks = await this.ticks(date);
-    const target = today(date, items, ticks).items.find((item) => !item.done && item.card === card);
-    if (target) {
+    const listed = today(date, items, ticks).items;
+    const target = itemId === undefined ? listed.find((item) => !item.done && item.card === card) : listed.find((item) => item.id === itemId);
+    if (itemId !== undefined && !target) return "no_item";
+    if (target && target.card !== card) return "wrong_card";
+    if (target && !target.done) {
       ticks[target.id] = { at: new Date(now).toISOString(), by, title: target.title, card: target.card, kind: target.kind };
       await this.ctx.storage.put(TICKS + date, ticks);
     }

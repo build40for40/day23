@@ -1,5 +1,6 @@
 import 'package:day23/list/uk_time.dart';
 import 'package:day23/main.dart';
+import 'package:day23/nfc/stickers.dart';
 import 'package:day23/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -113,5 +114,76 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining("Couldn't find that list"), findsOneWidget);
     expect(controller.listId, worker.listId);
+  });
+
+  testWidgets('a sticker that is not sure asks, with Yes where Done sits', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final worker = FakeWorker();
+    final stickers = FakeStickers();
+    final controller = await fakeController(worker: worker, stickers: stickers);
+    await tester.pumpWidget(Day23App(controller: controller));
+    await tester.pumpAndSettle();
+    final done = tester.getRect(find.byKey(const Key('done')));
+
+    stickers.tap('walk');
+    await tester.pumpAndSettle();
+    expect(find.text('Short walk'), findsOneWidget);
+    expect(find.text('Did you do this?'), findsOneWidget);
+    expect(tester.getRect(find.byKey(const Key('yes'))), done);
+
+    await tester.tap(find.byKey(const Key('not-yet')));
+    await tester.pumpAndSettle();
+    expect(find.text('Morning tablets'), findsOneWidget);
+    expect(worker.taps, isEmpty);
+
+    stickers.tap('walk');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('yes')));
+    await tester.pumpAndSettle();
+    expect(find.text('Morning tablets'), findsOneWidget);
+    expect(find.text('✓ Short walk'), findsOneWidget);
+    expect(worker.taps.single['by'], 'tap');
+
+    await tester.pump(noticeFor);
+    expect(find.text('✓ Short walk'), findsNothing);
+  });
+
+  testWidgets('the setup panel makes stickers, and says plainly without NFC', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final stickers = FakeStickers();
+    final controller = await fakeController(stickers: stickers);
+    await tester.pumpWidget(Day23App(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('test-panel')));
+    await tester.pumpAndSettle();
+    for (final key in ['sticker-water', 'write-sticker']) {
+      await tester.ensureVisible(find.byKey(Key(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(Key(key)));
+      await tester.pumpAndSettle();
+    }
+    await tester.pumpAndSettle();
+    expect(stickers.writes, ['water']);
+    expect(find.textContaining('now ticks 💧 water'), findsOneWidget);
+
+    for (final (status, key) in [
+      (NfcStatus.off, 'nfc-off'),
+      (NfcStatus.missing, 'nfc-missing'),
+    ]) {
+      stickers.nfc = status;
+      await tester.tapAt(const Offset(195, 20));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('test-panel')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(Key(key)), findsOneWidget);
+      expect(find.byKey(const Key('write-sticker')), findsNothing);
+    }
   });
 }

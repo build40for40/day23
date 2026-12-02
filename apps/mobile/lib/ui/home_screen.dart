@@ -6,7 +6,8 @@ import 'theme.dart';
 
 /// The one screen: the next thing only, with one big Done in the middle.
 /// The layout is the same every day, and nothing that matters sits at an
-/// edge.
+/// edge. A sticker tap that isn't sure asks about one thing, with Yes where
+/// Done always is.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.controller});
 
@@ -14,6 +15,28 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final asking = controller.asking;
+    if (asking != null) {
+      return _OneThing(
+        controller: controller,
+        viewKey: 'asking',
+        time: asking.time,
+        icon: asking.icon,
+        title: asking.title,
+        note: 'Did you do this?',
+        button: ('Yes', const Key('yes'), controller.yes),
+        under: TextButton(
+          key: const Key('not-yet'),
+          onPressed: controller.notYet,
+          style: TextButton.styleFrom(
+            foregroundColor: Calm.soft,
+            minimumSize: const Size(200, 56),
+            textStyle: const TextStyle(fontSize: 22),
+          ),
+          child: const Text('Not yet'),
+        ),
+      );
+    }
     final today = controller.today;
     final item = today?.next;
     final (icon, title, note) = switch ((today, item)) {
@@ -36,7 +59,55 @@ class HomeScreen extends StatelessWidget {
       ),
       _ => ('🌙', 'All done for today', 'Nothing else to do. Well done.'),
     };
+    return _OneThing(
+      controller: controller,
+      viewKey: item == null ? 'resting' : 'next',
+      time: item?.time ?? '',
+      icon: icon,
+      title: title,
+      note: note,
+      button: item == null
+          ? null
+          : ('Done', const Key('done'), controller.done),
+      under: Text(
+        controller.notice ?? '',
+        key: const Key('notice'),
+        textAlign: TextAlign.center,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: Theme.of(context).textTheme.titleLarge,
+      ),
+    );
+  }
+}
+
+/// The three rows every view shares, so nothing moves between them.
+class _OneThing extends StatelessWidget {
+  const _OneThing({
+    required this.controller,
+    required this.viewKey,
+    required this.time,
+    required this.icon,
+    required this.title,
+    required this.note,
+    required this.button,
+    required this.under,
+  });
+
+  final ListController controller;
+  final String viewKey;
+  final String time;
+  final String icon;
+  final String title;
+  final String note;
+  final (String, Key, VoidCallback)? button;
+  final Widget under;
+
+  @override
+  Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final (label, key, onPressed) =
+        button ?? ('Done', const Key('done'), () {});
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -48,7 +119,7 @@ class HomeScreen extends StatelessWidget {
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    Text(item?.time ?? '', style: text.titleLarge),
+                    Text(time, style: text.titleLarge),
                     Align(
                       alignment: Alignment.centerRight,
                       child: DebugButton(controller: controller),
@@ -60,7 +131,7 @@ class HomeScreen extends StatelessWidget {
                 child: Center(
                   child: SingleChildScrollView(
                     child: Column(
-                      key: Key(item == null ? 'resting' : 'next'),
+                      key: Key(viewKey),
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         ExcludeSemantics(
@@ -96,7 +167,7 @@ class HomeScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 20),
                         Visibility(
-                          visible: item != null,
+                          visible: button != null,
                           maintainSize: true,
                           maintainAnimation: true,
                           maintainState: true,
@@ -104,8 +175,8 @@ class HomeScreen extends StatelessWidget {
                             width: 280,
                             height: 128,
                             child: FilledButton(
-                              key: const Key('done'),
-                              onPressed: controller.done,
+                              key: key,
+                              onPressed: onPressed,
                               style: FilledButton.styleFrom(
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(32),
@@ -115,10 +186,12 @@ class HomeScreen extends StatelessWidget {
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
-                              child: const Text('Done'),
+                              child: Text(label),
                             ),
                           ),
                         ),
+                        const SizedBox(height: 8),
+                        SizedBox(height: 56, child: Center(child: under)),
                       ],
                     ),
                   ),

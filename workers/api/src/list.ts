@@ -72,6 +72,7 @@ const isOneOf = <T extends string>(all: readonly T[], value: unknown): value is 
 export const isCard = (value: unknown): value is Card => isOneOf(CARDS, value);
 export const isKind = (value: unknown): value is Kind => isOneOf(KINDS, value);
 export const isDoneBy = (value: unknown): value is DoneBy => typeof value === "string" && /^[a-z]{1,20}$/.test(value);
+export const isItemId = (value: unknown): value is string => typeof value === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(value);
 export const isTime = (value: unknown): value is string => typeof value === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
 
 export const mayTick = (card: Card, by: DoneBy) => card !== "medicine" || BY_THE_PERSON.includes(by);
@@ -110,7 +111,7 @@ export function parseItems(body: unknown, newId: () => string): StoredItem[] {
     const medicine = raw.card === "medicine" || raw.kind === "medicine";
     const card: Card = medicine ? "medicine" : (raw.card ?? CARD_FOR_KIND[raw.kind ?? "task"]);
     const kind: Kind = medicine ? "medicine" : (raw.kind ?? KIND_FOR_CARD[card] ?? "task");
-    const given = typeof raw.id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(raw.id) && !seen.has(raw.id) ? raw.id : null;
+    const given = isItemId(raw.id) && !seen.has(raw.id) ? raw.id : null;
     const id = given ?? newId();
     seen.add(id);
     return { id, title, card, kind, time: raw.time, note };

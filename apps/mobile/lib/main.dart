@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 
@@ -8,6 +9,7 @@ import 'escalation/alerts.dart';
 import 'escalation/escalation.dart';
 import 'list/list_store.dart';
 import 'list/uk_time.dart';
+import 'nfc/stickers.dart';
 import 'services.dart';
 import 'ui/home_screen.dart';
 import 'ui/theme.dart';
@@ -23,6 +25,7 @@ Future<void> main() async {
     store: store,
     api: ApiClient(base: apiBase),
     escalation: escalation,
+    stickers: Platform.isAndroid ? AndroidStickers() : const NoStickers(),
   );
   runApp(Day23App(controller: ListController(services)));
 }
@@ -41,6 +44,7 @@ class Day23App extends StatefulWidget {
 
 class _Day23AppState extends State<Day23App> with WidgetsBindingObserver {
   StreamSubscription<AlertPayload>? _taps;
+  StreamSubscription<String>? _stickers;
   Timer? _timer;
 
   ListController get _c => widget.controller;
@@ -50,13 +54,17 @@ class _Day23AppState extends State<Day23App> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _taps = _c.services.escalation.taps.listen((_) => _c.refresh());
+    _stickers = _c.services.stickers.taps.listen(_c.sticker);
+    unawaited(_c.services.stickers.start());
     _timer = Timer.periodic(refreshEvery, (_) => _c.refresh());
     unawaited(_c.refresh());
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) unawaited(_c.refresh());
+    if (state != AppLifecycleState.resumed) return;
+    unawaited(_c.services.stickers.start());
+    unawaited(_c.refresh());
   }
 
   @override
@@ -64,6 +72,7 @@ class _Day23AppState extends State<Day23App> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
     unawaited(_taps?.cancel());
+    unawaited(_stickers?.cancel());
     super.dispose();
   }
 

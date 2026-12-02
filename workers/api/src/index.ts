@@ -1,6 +1,6 @@
 import { BASE_PATH, HttpError, error, isPlainObject, json, readJson } from "./http";
 import { checkLimits, checkNewList } from "./limits";
-import { isCard, isDoneBy, parseItems, seedItems } from "./list";
+import { isCard, isDoneBy, isItemId, parseItems, seedItems } from "./list";
 
 export { DayList } from "./day_list";
 export { Limiter } from "./limits";
@@ -8,11 +8,13 @@ export { Limiter } from "./limits";
 const API_ROOT = "/day23/api";
 const MAX_BODY = 32 * 1024;
 const LIST_ID = /^[A-Za-z0-9_-]{16,64}$/;
+const STICKER = /^\/day23\/t\/[^/]+\/?$/;
 const NO_STORE = { "Cache-Control": "no-store" };
 
 export default {
   async fetch(request, env): Promise<Response> {
     const { pathname } = new URL(request.url);
+    if (STICKER.test(pathname)) return env.ASSETS.fetch(new URL("/day23/sticker", request.url));
     if (!pathname.startsWith(`${API_ROOT}/`) && pathname !== API_ROOT) return env.ASSETS.fetch(request);
     try {
       if (pathname === `${BASE_PATH}/health`) {
@@ -53,8 +55,11 @@ export default {
         if (!isCard(input.card)) return error(400, "bad_card");
         const by = input.by ?? "tap";
         if (!isDoneBy(by)) return error(400, "bad_by");
-        const result = found(await list.tap(input.card, by, Date.now()));
+        if (input.id !== undefined && !isItemId(input.id)) return error(400, "bad_id");
+        const result = found(await list.tap(input.card, by, Date.now(), input.id));
         if (result === "refused") return error(409, "medicine_needs_tap", { message: "Only the person can tick their medicine." });
+        if (result === "no_item") return error(404, "no_such_item", { message: "That thing isn't on the list." });
+        if (result === "wrong_card") return error(409, "wrong_card", { message: "That thing has a different card." });
         return json(result, 200, NO_STORE);
       }
       if (resource === "export") {

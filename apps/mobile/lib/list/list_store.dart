@@ -47,18 +47,38 @@ class MemoryJsonFile implements JsonFile {
   Future<void> write(String contents) async => this.contents = contents;
 }
 
-/// A Done press the Worker hasn't heard about yet.
+/// A tick the Worker hasn't heard about yet.
 class PendingTap {
-  const PendingTap(this.card, this.date);
+  const PendingTap(this.card, this.date, {this.itemId, this.by = 'button'});
+
+  factory PendingTap.fromJson(Map<String, Object?> json) => PendingTap(
+    json['card']! as String,
+    json['date']! as String,
+    itemId: json['id'] as String?,
+    by: json['by'] as String? ?? 'button',
+  );
 
   final String card;
 
-  /// The UK date it was pressed on.
+  /// The UK date it was ticked on.
   final String date;
+
+  /// Null in ticks queued before the app sent which item it meant.
+  final String? itemId;
+
+  /// `button` for Done, `tap` for a sticker.
+  final String by;
+
+  Map<String, Object?> toJson() => {
+    'card': card,
+    'date': date,
+    'id': itemId,
+    'by': by,
+  };
 }
 
 /// Everything the app keeps: which list it follows, the last day it
-/// fetched, and the Done presses still to send. No accounts.
+/// fetched, and the ticks still to send. No accounts.
 class ListStore {
   ListStore(this._file);
 
@@ -82,10 +102,7 @@ class ListStore {
       today = saved is Map<String, Object?> ? Today.fromJson(saved) : null;
       pending = [
         for (final tap in json['pending'] as List? ?? const [])
-          PendingTap(
-            (tap as Map<String, Object?>)['card']! as String,
-            tap['date']! as String,
-          ),
+          PendingTap.fromJson(tap as Map<String, Object?>),
       ];
     } on Object {
       today = null;
@@ -98,9 +115,7 @@ class ListStore {
       'list_id': listId,
       'clock_skew_ms': clockSkew.inMilliseconds,
       'today': today?.toJson(),
-      'pending': [
-        for (final tap in pending) {'card': tap.card, 'date': tap.date},
-      ],
+      'pending': [for (final tap in pending) tap.toJson()],
     }),
   );
 

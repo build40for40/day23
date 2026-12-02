@@ -26,6 +26,33 @@ void main() {
     expect(again.pending, isEmpty);
   });
 
+  test(
+    'keeps which item a tick was for and who ticked, and reads older ticks',
+    () async {
+      final file = MemoryJsonFile(
+        '{"list_id":"fake-list-0123456789",'
+        '"pending":[{"card":"food","date":"2026-12-02"}]}',
+      );
+      final store = ListStore(file);
+      await store.load();
+      final old = store.pending.single;
+      expect((old.card, old.itemId, old.by), ('food', null, 'button'));
+
+      await store.addPending(
+        const PendingTap(
+          'medicine',
+          '2026-12-02',
+          itemId: 'tablets',
+          by: 'tap',
+        ),
+      );
+      final again = ListStore(file);
+      await again.load();
+      final latest = again.pending.last;
+      expect((latest.itemId, latest.by), ('tablets', 'tap'));
+    },
+  );
+
   test('starts empty from a file it cannot read', () async {
     for (final contents in ['not json', '{"list_id":"x","today":{"date":1}}']) {
       final store = ListStore(MemoryJsonFile(contents));

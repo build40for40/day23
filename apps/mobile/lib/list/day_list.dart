@@ -48,7 +48,8 @@ class Item {
   int get hour => int.parse(time.substring(0, 2));
   int get minute => int.parse(time.substring(3, 5));
 
-  Item ticked(DateTime at) => _with(done: true, doneAt: at, doneBy: 'button');
+  Item ticked(DateTime at, {required String by}) =>
+      _with(done: true, doneAt: at, doneBy: by);
 
   Item cleared() => _with(done: false);
 
@@ -108,9 +109,11 @@ class Today {
       ? this
       : Today(date: date, items: [for (final item in items) item.cleared()]);
 
-  Today ticking(String id, DateTime at) => Today(
+  Today ticking(String id, DateTime at, {String by = 'button'}) => Today(
     date: date,
-    items: [for (final item in items) item.id == id ? item.ticked(at) : item],
+    items: [
+      for (final item in items) item.id == id ? item.ticked(at, by: by) : item,
+    ],
   );
 
   Map<String, Object?> toJson() => {

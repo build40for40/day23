@@ -37,8 +37,7 @@ class StickersEntry extends StatelessWidget {
 
 const _big = Size(88, 48);
 
-String _named(String card) =>
-    '${cardIcons[card]} ${cardNames[card]!.toLowerCase()}';
+String _named(String card) => cardNames[card]!.toLowerCase();
 
 /// For the family: which cards have stickers, making one, and checking
 /// what a sticker ticks. While it's open a tap never ticks anything.
@@ -243,7 +242,7 @@ class _StickersScreenState extends State<StickersScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
                 children: [
-                  for (final card in cardIcons.keys)
+                  for (final card in cardNames.keys)
                     _CardRow(
                       card: card,
                       count: known.where((s) => s.card == card).length,
@@ -283,10 +282,19 @@ class _CardRow extends StatelessWidget {
     padding: const EdgeInsets.symmetric(vertical: 6),
     child: Row(
       children: [
-        SizedBox(
-          width: 48,
-          child: Text(cardIcons[card]!, style: const TextStyle(fontSize: 30)),
+        ExcludeSemantics(
+          child: Container(
+            width: 44,
+            height: 44,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(
+              color: Brand.tealMist,
+              shape: BoxShape.circle,
+            ),
+            child: cardGlyph(card, size: 24, color: Brand.deepTeal),
+          ),
         ),
+        const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

@@ -55,7 +55,7 @@ void main() {
 
     stickers.touch('sticker-1');
     await tester.pumpAndSettle();
-    expect(message(tester), 'This one ticks 💊 medicine.');
+    expect(message(tester), 'This one ticks medicine.');
     stickers.touch('sticker-2');
     await tester.pumpAndSettle();
     expect(message(tester), 'This one is blank.');
@@ -80,7 +80,7 @@ void main() {
     await make(tester, 'water');
 
     expect(stickers.writes, ['water']);
-    expect(message(tester), 'Done. This one now ticks 💧 water.');
+    expect(message(tester), 'Done. This one now ticks water.');
     expect(c.services.store.stickers['sticker-1']?.card, 'water');
     expect(
       tester.widget<Text>(find.byKey(const Key('count-water'))).data,
@@ -88,7 +88,7 @@ void main() {
     );
 
     await make(tester, 'water');
-    expect(message(tester), 'This one already ticks 💧 water.');
+    expect(message(tester), 'This one already ticks water.');
     expect(stickers.writes, ['water']);
   });
 
@@ -99,10 +99,7 @@ void main() {
     final c = await openStickers(tester, stickers: stickers);
 
     await make(tester, 'medicine');
-    expect(
-      message(tester),
-      'This one ticks 💧 water. Change it to 💊 medicine?',
-    );
+    expect(message(tester), 'This one ticks water. Change it to medicine?');
     expect(stickers.writes, isEmpty);
     expect(c.services.store.stickers['sticker-1']?.card, 'water');
 
@@ -114,7 +111,7 @@ void main() {
     await tester.tap(find.byKey(const Key('change-sticker')));
     await tester.pumpAndSettle();
     expect(stickers.writes, ['medicine']);
-    expect(message(tester), 'Done. This one now ticks 💊 medicine.');
+    expect(message(tester), 'Done. This one now ticks medicine.');
     expect(c.services.store.stickers['sticker-1']?.card, 'medicine');
   });
 

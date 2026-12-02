@@ -190,7 +190,10 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                           )
-                        : TestClockBanner(controller: controller),
+                        : TestClockBanner(
+                            controller: controller,
+                            color: face.casingText2,
+                          ),
                   ),
                 ),
               ],

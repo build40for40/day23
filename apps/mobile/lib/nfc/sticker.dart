@@ -15,7 +15,55 @@ const cardIcons = {
   'other': '⭐',
 };
 
+/// What the family sees each card called.
+const cardNames = {
+  'medicine': 'Medicine',
+  'water': 'Water',
+  'food': 'Food',
+  'walk': 'Walk',
+  'wash': 'Wash',
+  'dress': 'Get dressed',
+  'out': 'Going out',
+  'other': 'Other',
+};
+
 const appId = 'com.build40for40.day23';
+
+/// What was on a sticker the phone touched: one of ours with its [card],
+/// a [blank] one, or neither, which is something else entirely.
+class StickerSeen {
+  const StickerSeen({this.tagId, this.card, this.blank = false});
+
+  /// Reads what a tag holds from the message the phone found on it, null
+  /// when it found none. With no message, the tag is blank if it
+  /// [canHoldOne], and something else (a bank card, say) if not.
+  factory StickerSeen.holding(
+    NdefMessage? message, {
+    String? tagId,
+    required bool canHoldOne,
+  }) {
+    final records = message?.records ?? const <NdefRecord>[];
+    final empty = records.every(
+      (r) => r.typeNameFormat == TypeNameFormat.empty,
+    );
+    return StickerSeen(
+      tagId: tagId,
+      card: cardFromMessage(message),
+      blank: message == null ? canHoldOne : empty,
+    );
+  }
+
+  /// The tag's hardware id in hex, which a sticker keeps however it's
+  /// written. Null when the phone didn't say.
+  final String? tagId;
+  final String? card;
+  final bool blank;
+}
+
+/// [bytes] as lowercase hex, the way the phone's tag ids are kept.
+String? hexId(List<int>? bytes) => bytes == null || bytes.isEmpty
+    ? null
+    : bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
 
 /// What a sticker for [card] links to. It holds the card only, never the
 /// list: the phone knows its own list.

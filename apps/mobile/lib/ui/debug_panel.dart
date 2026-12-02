@@ -9,7 +9,7 @@ import '../escalation/phone_lock.dart';
 import '../list/uk_time.dart';
 import '../services.dart';
 import 'family_screen.dart';
-import 'sticker_section.dart';
+import 'stickers_screen.dart';
 import 'theme.dart';
 
 /// Whether the setup and test panel is built in. On for now, while the
@@ -247,7 +247,7 @@ class _DebugPanelState extends State<DebugPanel> {
               padding: const EdgeInsets.only(top: 8),
               child: Text(_message, key: const Key('panel-message')),
             ),
-          StickerSection(stickers: _c.services.stickers),
+          StickersEntry(controller: _c),
           const Label('Clock'),
           Text(
             'App ${ukClock(now)}:${now.second.toString().padLeft(2, '0')} · '

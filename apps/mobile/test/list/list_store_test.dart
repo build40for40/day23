@@ -53,6 +53,31 @@ void main() {
     },
   );
 
+  test(
+    'remembers the stickers it has seen, and reads files from before',
+    () async {
+      final old = ListStore(
+        MemoryJsonFile('{"list_id":"fake-list-0123456789"}'),
+      );
+      await old.load();
+      expect(old.stickers, isEmpty);
+
+      final file = MemoryJsonFile();
+      final store = ListStore(file);
+      await store.load();
+      final at = DateTime.utc(2026, 12, 2, 9);
+      await store.rememberSticker('04a1b2c3', 'medicine', at);
+      await store.rememberSticker('04d4e5f6', 'water', at);
+      await store.rememberSticker('04d4e5f6', null, at);
+
+      final again = ListStore(file);
+      await again.load();
+      expect(again.stickers.keys, ['04a1b2c3']);
+      expect(again.stickers['04a1b2c3']?.card, 'medicine');
+      expect(again.stickers['04a1b2c3']?.at, at);
+    },
+  );
+
   test('starts empty from a file it cannot read', () async {
     for (final contents in ['not json', '{"list_id":"x","today":{"date":1}}']) {
       final store = ListStore(MemoryJsonFile(contents));

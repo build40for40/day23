@@ -18,12 +18,12 @@ import io.flutter.plugin.common.MethodChannel
  * Shows over the lock screen when a reminder brings it there, or all the time
  * when the family has switched that on, and tells Flutter whether the phone
  * is locked so that only Done is reachable then. Also hands Dart the sticker
- * link that opened the app, and any that reopens it.
+ * link and tag id that opened the app, and any that reopens it.
  */
 class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
     private var stickers: MethodChannel? = null
-    private var launchLink: String? = null
+    private var launchLink: Map<String, String?>? = null
 
     private val keyguard by lazy { getSystemService(KeyguardManager::class.java) }
 
@@ -133,10 +133,11 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    private fun stickerLink(intent: Intent?): String? {
+    private fun stickerLink(intent: Intent?): Map<String, String?>? {
         if (intent?.action != NfcAdapter.ACTION_NDEF_DISCOVERED) return null
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return null
-        return intent.dataString
+        val id = intent.getByteArrayExtra(NfcAdapter.EXTRA_ID)?.joinToString("") { "%02x".format(it) }
+        return mapOf("link" to intent.dataString, "id" to id)
     }
 
     private fun overLock(on: Boolean, wake: Boolean) {

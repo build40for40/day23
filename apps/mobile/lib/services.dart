@@ -54,6 +54,10 @@ class ListController extends ChangeNotifier {
   /// nothing to tick.
   String? notice;
 
+  /// While the family has the stickers screen open, a tap only says what
+  /// the sticker is, and ticks and asks nothing.
+  var checkingStickers = false;
+
   var _syncing = false;
   var _again = false;
   bool _askedPermissions;
@@ -142,6 +146,12 @@ class ListController extends ChangeNotifier {
         ? list?.next
         : list?.items.where((i) => i.id == itemId && !i.done).firstOrNull;
     if (item != null) await _tick(item, by: 'button');
+  }
+
+  /// The phone touched a sticker.
+  Future<void> stickerSeen(StickerSeen seen) async {
+    final card = seen.card;
+    if (!checkingStickers && card != null) await sticker(card);
   }
 
   /// The phone was tapped on the sticker for [card].

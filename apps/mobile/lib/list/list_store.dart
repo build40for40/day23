@@ -77,8 +77,29 @@ class PendingTap {
   };
 }
 
+/// A sticker this phone has written or checked, and the card it ticks.
+class KnownSticker {
+  const KnownSticker(this.card, this.at);
+
+  factory KnownSticker.fromJson(Map<String, Object?> json) => KnownSticker(
+    json['card']! as String,
+    DateTime.parse(json['at']! as String),
+  );
+
+  final String card;
+
+  /// When it was last written or checked.
+  final DateTime at;
+
+  Map<String, Object?> toJson() => {
+    'card': card,
+    'at': at.toUtc().toIso8601String(),
+  };
+}
+
 /// Everything the app keeps: which list it follows, the last day it
-/// fetched, and the ticks still to send. No accounts.
+/// fetched, the ticks still to send and the stickers it knows. No
+/// accounts.
 class ListStore {
   ListStore(this._file);
 
@@ -90,6 +111,10 @@ class ListStore {
 
   /// How far the test panel has moved the app's clock ahead of the phone's.
   Duration clockSkew = Duration.zero;
+
+  /// By tag id. Only what this phone has seen: a sticker written by
+  /// another phone isn't here until it's checked on this one.
+  Map<String, KnownSticker> stickers = {};
 
   Future<void> load() async {
     Map<String, Object?> json = const {};
@@ -108,6 +133,15 @@ class ListStore {
       today = null;
       pending = [];
     }
+    try {
+      stickers = {
+        for (final MapEntry(:key, :value)
+            in (json['stickers'] as Map? ?? const {}).entries)
+          key as String: KnownSticker.fromJson(value as Map<String, Object?>),
+      };
+    } on Object {
+      stickers = {};
+    }
   }
 
   Future<void> save() => _file.write(
@@ -116,6 +150,10 @@ class ListStore {
       'clock_skew_ms': clockSkew.inMilliseconds,
       'today': today?.toJson(),
       'pending': [for (final tap in pending) tap.toJson()],
+      'stickers': {
+        for (final MapEntry(:key, :value) in stickers.entries)
+          key: value.toJson(),
+      },
     }),
   );
 
@@ -144,6 +182,14 @@ class ListStore {
 
   Future<void> dropPending() async {
     pending = pending.sublist(1);
+    await save();
+  }
+
+  /// What the sticker [tagId] ticks now, or null to forget it because it's
+  /// blank or not one of ours any more.
+  Future<void> rememberSticker(String tagId, String? card, DateTime at) async {
+    stickers = {...stickers}..remove(tagId);
+    if (card != null) stickers[tagId] = KnownSticker(card, at);
     await save();
   }
 }

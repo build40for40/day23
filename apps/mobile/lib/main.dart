@@ -72,7 +72,7 @@ class Day23App extends StatefulWidget {
 
 class _Day23AppState extends State<Day23App> with WidgetsBindingObserver {
   StreamSubscription<AlertPayload>? _taps;
-  StreamSubscription<String>? _stickers;
+  StreamSubscription<StickerSeen>? _stickers;
   Timer? _timer;
   final _navigator = GlobalKey<NavigatorState>();
 
@@ -94,7 +94,7 @@ class _Day23AppState extends State<Day23App> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     widget.locked?.addListener(_onLock);
     _taps = _c.services.escalation.taps.listen((_) => _c.refresh());
-    _stickers = _c.services.stickers.taps.listen(_c.sticker);
+    _stickers = _c.services.stickers.seen.listen(_c.stickerSeen);
     unawaited(_c.services.stickers.start());
     _timer = Timer.periodic(refreshEvery, (_) => _c.refresh());
     unawaited(_c.refresh());

@@ -7,25 +7,42 @@ import 'package:nfc_manager_ndef/nfc_manager_ndef.dart';
 
 import 'sticker.dart';
 
+export 'sticker.dart' show StickerSeen;
+
 enum NfcStatus { ready, off, missing }
 
-enum StickerWrite { written, locked, tooSmall, failed, cancelled }
+enum StickerWrite {
+  written,
+
+  /// It already ticked that card, so nothing was written.
+  same,
+
+  /// It ticks another card, and wasn't the one the family agreed to change.
+  holdsOther,
+  locked,
+  tooSmall,
+  failed,
+  cancelled,
+}
+
+/// How a write went, which sticker it met, and what that sticker ticks now.
+typedef StickerWritten = ({StickerWrite outcome, String? tagId, String? card});
 
 /// The phone's NFC, as far as stickers go. Swapped for a fake in tests.
 abstract interface class Stickers {
   Future<NfcStatus> status();
 
-  /// The card of every sticker tapped: one that opened the app, and any
-  /// read while it's open.
-  Stream<String> get taps;
+  /// Every sticker the phone touches: one that opened the app, and any
+  /// read while it's open, blank or someone else's included.
+  Stream<StickerSeen> get seen;
 
   /// Starts reading stickers while the app is open. Safe to call again,
   /// for example when the app comes back to the front.
   Future<void> start();
 
-  /// Writes [card] onto the next sticker held to the phone, over whatever
-  /// was on it.
-  Future<StickerWrite> write(String card);
+  /// Writes [card] onto the next sticker held to the phone. One that ticks
+  /// another card is left as it is, unless it's [replacing].
+  Future<StickerWritten> write(String card, {String? replacing});
 
   Future<void> cancelWrite();
 }
@@ -38,13 +55,14 @@ class NoStickers implements Stickers {
   Future<NfcStatus> status() async => NfcStatus.missing;
 
   @override
-  Stream<String> get taps => const Stream.empty();
+  Stream<StickerSeen> get seen => const Stream.empty();
 
   @override
   Future<void> start() async {}
 
   @override
-  Future<StickerWrite> write(String card) async => StickerWrite.failed;
+  Future<StickerWritten> write(String card, {String? replacing}) async =>
+      (outcome: StickerWrite.failed, tagId: null, card: null);
 
   @override
   Future<void> cancelWrite() async {}
@@ -53,22 +71,22 @@ class NoStickers implements Stickers {
 /// Reader mode while the app is open, so a tap lands here without the
 /// system's chooser. A tap with the app closed opens it through the
 /// sticker's Android Application Record, and `MainActivity` hands over the
-/// link it was opened with.
+/// link and tag id it was opened with.
 class AndroidStickers implements Stickers {
   AndroidStickers() {
     _channel.setMethodCallHandler((call) async {
-      if (call.method == 'link') _heard(Uri.tryParse('${call.arguments}'));
+      if (call.method == 'link') _heard(call.arguments);
     });
   }
 
   static const _channel = MethodChannel('day23/stickers');
 
-  final _taps = StreamController<String>.broadcast();
+  final _seen = StreamController<StickerSeen>.broadcast();
   var _launchChecked = false;
-  ({String card, Completer<StickerWrite> done})? _writing;
+  ({String card, String? replacing, Completer<StickerWritten> done})? _writing;
 
   @override
-  Stream<String> get taps => _taps.stream;
+  Stream<StickerSeen> get seen => _seen.stream;
 
   @override
   Future<NfcStatus> status() async =>
@@ -82,9 +100,7 @@ class AndroidStickers implements Stickers {
   Future<void> start() async {
     if (!_launchChecked) {
       _launchChecked = true;
-      _heard(
-        Uri.tryParse(await _channel.invokeMethod<String>('launchLink') ?? ''),
-      );
+      _heard(await _channel.invokeMethod<Object?>('launchLink'));
     }
     if (await status() != NfcStatus.ready) return;
     await NfcManager.instance.startSession(
@@ -93,47 +109,69 @@ class AndroidStickers implements Stickers {
     );
   }
 
-  void _heard(Uri? link) {
-    final card = cardFromUri(link);
-    if (card != null) _taps.add(card);
+  void _heard(Object? link) {
+    if (link is! Map) return;
+    final card = cardFromUri(Uri.tryParse('${link['link']}'));
+    if (card != null) {
+      _seen.add(StickerSeen(tagId: link['id'] as String?, card: card));
+    }
   }
 
   Future<void> _found(NfcTag tag) async {
+    final ndef = Ndef.from(tag);
+    final seen = StickerSeen.holding(
+      ndef?.cachedMessage,
+      tagId: hexId(NfcTagAndroid.from(tag)?.id),
+      canHoldOne: ndef != null || NdefFormatableAndroid.from(tag) != null,
+    );
     final writing = _writing;
     if (writing == null) {
-      final card = cardFromMessage(Ndef.from(tag)?.cachedMessage);
-      if (card != null) _taps.add(card);
+      _seen.add(seen);
       return;
     }
     _writing = null;
-    writing.done.complete(await _writeTo(tag, writing.card));
+    writing.done.complete(await _writeTo(tag, ndef, seen, writing));
   }
 
-  Future<StickerWrite> _writeTo(NfcTag tag, String card) async {
-    final message = stickerMessage(card);
+  Future<StickerWritten> _writeTo(
+    NfcTag tag,
+    Ndef? ndef,
+    StickerSeen seen,
+    ({String card, String? replacing, Completer<StickerWritten> done}) writing,
+  ) async {
+    StickerWritten result(StickerWrite outcome, [String? card]) =>
+        (outcome: outcome, tagId: seen.tagId, card: card ?? seen.card);
+    if (seen.card == writing.card) return result(StickerWrite.same);
+    if (seen.card != null && seen.tagId != writing.replacing) {
+      return result(StickerWrite.holdsOther);
+    }
+    final message = stickerMessage(writing.card);
     try {
-      final ndef = Ndef.from(tag);
       if (ndef != null) {
-        if (!ndef.isWritable) return StickerWrite.locked;
-        if (message.byteLength > ndef.maxSize) return StickerWrite.tooSmall;
+        if (!ndef.isWritable) return result(StickerWrite.locked);
+        if (message.byteLength > ndef.maxSize) {
+          return result(StickerWrite.tooSmall);
+        }
         await ndef.write(message: message);
-        return StickerWrite.written;
+        return result(StickerWrite.written, writing.card);
       }
       final blank = NdefFormatableAndroid.from(tag);
-      if (blank == null) return StickerWrite.failed;
+      if (blank == null) return result(StickerWrite.failed);
       await blank.format(message);
-      return StickerWrite.written;
+      return result(StickerWrite.written, writing.card);
     } on Object {
-      return StickerWrite.failed;
+      return result(StickerWrite.failed);
     }
   }
 
   @override
-  Future<StickerWrite> write(String card) async {
-    if (await status() != NfcStatus.ready) return StickerWrite.failed;
+  Future<StickerWritten> write(String card, {String? replacing}) async {
+    if (await status() != NfcStatus.ready) {
+      return (outcome: StickerWrite.failed, tagId: null, card: null);
+    }
     await cancelWrite();
-    final done = Completer<StickerWrite>();
-    _writing = (card: card, done: done);
+    final done = Completer<StickerWritten>();
+    _writing = (card: card, replacing: replacing, done: done);
     await start();
     return done.future;
   }
@@ -143,7 +181,11 @@ class AndroidStickers implements Stickers {
     final writing = _writing;
     _writing = null;
     if (writing != null && !writing.done.isCompleted) {
-      writing.done.complete(StickerWrite.cancelled);
+      writing.done.complete((
+        outcome: StickerWrite.cancelled,
+        tagId: null,
+        card: null,
+      ));
     }
   }
 }

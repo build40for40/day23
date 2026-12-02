@@ -1,6 +1,5 @@
 import 'package:day23/list/uk_time.dart';
 import 'package:day23/main.dart';
-import 'package:day23/nfc/stickers.dart';
 import 'package:day23/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -150,42 +149,6 @@ void main() {
 
     await tester.pump(noticeFor);
     expect(find.text('✓ Short walk'), findsNothing);
-  });
-
-  testWidgets('the setup panel makes stickers, and says plainly without NFC', (
-    tester,
-  ) async {
-    await tester.binding.setSurfaceSize(const Size(390, 844));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    final stickers = FakeStickers();
-    final controller = await fakeController(stickers: stickers);
-    await tester.pumpWidget(Day23App(controller: controller));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('test-panel')));
-    await tester.pumpAndSettle();
-    for (final key in ['sticker-water', 'write-sticker']) {
-      await tester.ensureVisible(find.byKey(Key(key)));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(Key(key)));
-      await tester.pumpAndSettle();
-    }
-    await tester.pumpAndSettle();
-    expect(stickers.writes, ['water']);
-    expect(find.textContaining('now ticks 💧 water'), findsOneWidget);
-
-    for (final (status, key) in [
-      (NfcStatus.off, 'nfc-off'),
-      (NfcStatus.missing, 'nfc-missing'),
-    ]) {
-      stickers.nfc = status;
-      await tester.tapAt(const Offset(195, 20));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('test-panel')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(Key(key)), findsOneWidget);
-      expect(find.byKey(const Key('write-sticker')), findsNothing);
-    }
   });
 
   testWidgets('the family view shows ticks, guesses the picture and adds', (

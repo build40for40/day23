@@ -3,8 +3,6 @@
 // A few icons only this page needs, in the same stroke style as icons.js.
 Object.assign(ICONS, {
   lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
-  voice: '<path d="M4 15.5V8.5"/><path d="M8 18V6"/><path d="M12 14V10"/><path d="M16 17V7"/><path d="M20 13.5v-3"/>',
-  tag: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2a3.5 3.5 0 0 1 7 0"/><path d="M6 10.5a6.4 6.4 0 0 1 12 0"/><circle cx="12" cy="13.8" r="1.2"/>',
 });
 for (const el of document.querySelectorAll("[data-icon]")) el.append(icon(el.dataset.icon, el.dataset.icon === "check" ? 2.6 : 1.8));
 

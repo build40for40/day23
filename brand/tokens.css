@@ -1,7 +1,7 @@
 /* Tick brand tokens: Kitchen Radio. Source of truth is brand/brand.json.
    Rich casing, cream card, teal means Done. The Flutter app takes the same values into its theme. */
 
-@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@300;400;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap");
 
 :root {
   /* Base: cream */
@@ -51,7 +51,9 @@
   --focus: var(--walnut-ink);
 
   /* Type */
-  --font: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  /* Words in Atkinson Hyperlegible. The big clock alone is in the phone's own font, light, as in the Day clock design */
+  --font: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --font-clock: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --weight-light: 300;
   --weight-regular: 400;
   --weight-bold: 700;
@@ -63,7 +65,7 @@
   --size-label: 18px;
   --size-body: 19px;
   --size-small: 16px;
-  --tracking-clock: -0.035em;
+  --tracking-clock: -0.02em;
   --tracking-task: -0.02em;
   --tracking-label: 0.16em;
 

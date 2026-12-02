@@ -16,7 +16,6 @@
   --go-text: var(--cream);
   --badge: var(--teal-mist);
   --badge-ink: var(--deep-teal);
-  --clock-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 [data-tod="morning"] { --screen: #F9F4EA; }
 [data-tod="evening"] { --screen: #EFE4D3; --then-bg: #E8DCC9; }
@@ -37,7 +36,7 @@ svg { flex: none; display: block; }
 
 .face { height: 100dvh; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); container-type: size; display: grid; place-items: center; }
 
-.clock { font-family: var(--clock-font); font-weight: 300; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.clock { font-family: var(--font-clock); font-weight: 300; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .days { display: flex; flex-direction: column; }
 .day { font-size: var(--M); line-height: 1.15; white-space: nowrap; }
 .today-line { display: flex; align-items: center; gap: calc(var(--M) * 0.38); font-weight: 700; }

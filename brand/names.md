@@ -24,4 +24,4 @@ Not checked: UK trademarks, Google Play in depth, domains and social handles. Th
 
 ## Mark
 
-A round clock whose hands sit at ten past ten, which also makes a tick: paper hands on an oxblood disc with four brass hour marks (`workers/api/landing/tick/mark.svg`). On oxblood, flip it to an oxblood tick on a paper disc. The wordmark is the name in lower case, Atkinson Hyperlegible Next Bold, tracked minus 4%.
+A round clock whose hands sit at ten past ten, which also makes a tick: paper hands on an oxblood disc with four brass hour marks (`workers/api/landing/tick/mark.svg`). On oxblood, flip it to an oxblood tick on a paper disc. The wordmark is the name in lower case, Atkinson Hyperlegible Bold, tracked minus 4%.

@@ -14,7 +14,8 @@ import 'theme.dart';
 /// day, and the cream card holds the one thing to do and Done. The next
 /// thing peeks out from behind it, quietly, like the next card in a deck.
 /// The layout is the same every day, and nothing that matters sits at an
-/// edge. Over the lock screen it is the same minus the cog, since anything
+/// edge. A sticker tap that isn't sure asks about one thing, with Yes where
+/// Done always is. Over the lock screen it is the same minus the cog, since anything
 /// reachable from there is reachable without the PIN.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.controller, this.locked = false});
@@ -76,12 +77,19 @@ class _HomeScreenState extends State<HomeScreen> {
     final controller = widget.controller;
     final now = inUk(controller.now);
     final face = Face.at(now.hour);
+    final asking = controller.asking;
     final today = controller.today;
-    final item = today?.next;
-    final then = item == null
+    final item = asking ?? today?.next;
+    // While a sticker asks, nothing peeks out behind: one question only.
+    final then = item == null || asking != null
         ? null
         : today!.items.where((i) => !i.done && i != item).firstOrNull;
     final (icon, title, note) = switch ((today, item)) {
+      (_, final item?) when asking != null => (
+        cardIcon(item.card),
+        item.title,
+        'Did you do this?',
+      ),
       (null, _) when controller.missing => (
         Icons.search_rounded,
         "This list isn't here",
@@ -140,19 +148,46 @@ class _HomeScreenState extends State<HomeScreen> {
                           ? null
                           : _minutesUntil(item.time, now),
                       showDone: item != null,
-                      onDone: _done,
+                      button: asking != null
+                          ? ('Yes', const Key('yes'), controller.yes)
+                          : ('Done', const Key('done'), _done),
                     ),
                   ),
                 ),
                 SizedBox(
                   height: 56,
                   child: Center(
-                    child: _justDone != null && !widget.locked
+                    child: asking != null
+                        ? TextButton(
+                            key: const Key('not-yet'),
+                            onPressed: controller.notYet,
+                            style: TextButton.styleFrom(
+                              foregroundColor: face.casingText,
+                              minimumSize: const Size(200, 56),
+                              textStyle: const TextStyle(
+                                fontSize: 22,
+                                decoration: TextDecoration.underline,
+                              ),
+                            ),
+                            child: const Text('Not yet'),
+                          )
+                        : _justDone != null && !widget.locked
                         ? _Fit(
                             _Moment(
                               face: face,
                               count: doneToday,
                               onUndo: _undo,
+                            ),
+                          )
+                        : controller.notice != null
+                        ? _Fit(
+                            Text(
+                              controller.notice!,
+                              key: const Key('notice'),
+                              style: TextStyle(
+                                fontSize: 22,
+                                color: face.casingText,
+                              ),
                             ),
                           )
                         : TestClockBanner(controller: controller),
@@ -401,7 +436,7 @@ class _Card extends StatelessWidget {
     required this.time,
     required this.minutesLeft,
     required this.showDone,
-    required this.onDone,
+    required this.button,
   });
 
   final Face face;
@@ -412,7 +447,9 @@ class _Card extends StatelessWidget {
   final String? time;
   final int? minutesLeft;
   final bool showDone;
-  final VoidCallback onDone;
+
+  /// Done, or Yes while a sticker asks: always in the same place.
+  final (String, Key, VoidCallback) button;
 
   @override
   Widget build(BuildContext context) {
@@ -513,10 +550,10 @@ class _Card extends StatelessWidget {
               width: double.infinity,
               height: 120,
               child: FilledButton.icon(
-                key: const Key('done'),
-                onPressed: onDone,
+                key: button.$2,
+                onPressed: button.$3,
                 icon: const Icon(Icons.check_rounded, size: 44),
-                label: const Text('Done'),
+                label: Text(button.$1),
                 style: FilledButton.styleFrom(
                   backgroundColor: face.done,
                   foregroundColor: face.doneText,

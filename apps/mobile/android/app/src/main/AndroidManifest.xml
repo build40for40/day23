@@ -11,6 +11,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <!-- Stickers: tap the phone on one to tick its card. Phones without NFC still get the app. -->
+    <uses-permission android:name="android.permission.NFC"/>
+    <uses-feature android:name="android.hardware.nfc" android:required="false"/>
     <application
         android:label="Day23"
         android:name="${applicationName}"
@@ -18,7 +21,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:launchMode="singleTop"
+            android:launchMode="singleTask"
             android:taskAffinity=""
             android:theme="@style/LaunchTheme"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
@@ -32,9 +35,21 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+            <!-- A sticker's link is read by MainActivity, not pushed as a Flutter route. -->
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="false"/>
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <!-- A sticker's first record is https://build40for40.com/day23/t/<card> and its second an
+                 Android Application Record for this app. The AAR is matched before Android 16's
+                 "web links open as ACTION_VIEW" rule, so the tag reaches this filter as
+                 NDEF_DISCOVERED with no domain verification. Once targetSdk passes 36, Android 17
+                 wants this guarded by DISPATCH_NFC_MESSAGE, on an activity the launcher doesn't use. -->
+            <intent-filter>
+                <action android:name="android.nfc.action.NDEF_DISCOVERED"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="https" android:host="build40for40.com" android:pathPrefix="/day23/t/"/>
             </intent-filter>
         </activity>
         <service

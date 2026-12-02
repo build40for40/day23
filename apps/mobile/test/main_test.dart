@@ -152,6 +152,41 @@ void main() {
     expect(controller.listId, worker.listId);
   });
 
+  testWidgets('a sticker that is not sure asks, with Yes where Done sits', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final worker = FakeWorker();
+    final stickers = FakeStickers();
+    final controller = await fakeController(worker: worker, stickers: stickers);
+    await tester.pumpWidget(Day23App(controller: controller));
+    await tester.pumpAndSettle();
+    final done = tester.getRect(find.byKey(const Key('done')));
+
+    stickers.tap('walk');
+    await tester.pumpAndSettle();
+    expect(find.text('Short walk'), findsOneWidget);
+    expect(find.text('Did you do this?'), findsOneWidget);
+    expect(tester.getRect(find.byKey(const Key('yes'))), done);
+
+    await tester.tap(find.byKey(const Key('not-yet')));
+    await tester.pumpAndSettle();
+    expect(find.text('Morning tablets'), findsOneWidget);
+    expect(worker.taps, isEmpty);
+
+    stickers.tap('walk');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('yes')));
+    await tester.pumpAndSettle();
+    expect(find.text('Morning tablets'), findsOneWidget);
+    expect(find.text('✓ Short walk'), findsOneWidget);
+    expect(worker.taps.single['by'], 'tap');
+
+    await tester.pump(noticeFor);
+    expect(find.text('✓ Short walk'), findsNothing);
+  });
+
   testWidgets('the family view shows ticks, guesses the picture and adds', (
     tester,
   ) async {
@@ -259,5 +294,38 @@ void main() {
     expect([
       for (final call in calls) (call.method, call.arguments),
     ], contains(('setAlwaysOn', true)));
+  });
+
+  testWidgets('locking drops a sticker question, and over the lock Yes works', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final worker = FakeWorker();
+    final stickers = FakeStickers();
+    final controller = await fakeController(worker: worker, stickers: stickers);
+    final locked = ValueNotifier(false);
+    await tester.pumpWidget(Day23App(controller: controller, locked: locked));
+    await tester.pumpAndSettle();
+    final done = tester.getRect(find.byKey(const Key('done')));
+
+    stickers.tap('walk');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('yes')), findsOneWidget);
+    locked.value = true;
+    await tester.pumpAndSettle();
+    expect(find.text('Morning tablets'), findsOneWidget);
+    expect(find.byKey(const Key('yes')), findsNothing);
+
+    stickers.tap('walk');
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byKey(const Key('yes'))), done);
+    expect(find.byKey(const Key('test-panel')), findsNothing);
+    await tester.tap(find.byKey(const Key('yes')));
+    await tester.pumpAndSettle();
+    expect(find.text('Morning tablets'), findsOneWidget);
+    expect(find.byKey(const Key('test-panel')), findsNothing);
+    expect(worker.taps.single, {'card': 'walk', 'by': 'tap', 'id': 'walk'});
+    await tester.pump(noticeFor);
   });
 }

@@ -1,0 +1,257 @@
+{
+  "version": "0.1",
+
+  "name": {
+    "app": "Tick",
+    "direction": "Kitchen Radio"
+  },
+
+  "frame": {
+    "who": "Someone getting back on their feet after a stroke, living more independently, with family or a carer who sets things up and wants to know the day went fine",
+    "what": "One thing at a time from today's list, a big Done, and gentle alarms that bring them back to it. Family write the list and see what got ticked",
+    "where": "A spare Android phone or tablet on a stand in the kitchen or living room, always on, in the same spot every day. One day maybe its own clock",
+    "when": "All day, glanced at in passing, often tired, sometimes on a bad day. After formal support has ended",
+    "why": "To feel independent and in charge of the day while family worry less, without nagging",
+    "feeling": "Calm, grown up and warm, like a well made thing in a lived-in home"
+  },
+
+  "idea": {
+    "metaphor": "A kitchen radio",
+    "summary": "Tick is the kitchen radio of the day: always on, always in the same place, made to last. A rich wooden casing (oxblood, walnut or marmalade) frames a cream card that holds the one thing to do, so the warmth never gets in the way of the task.",
+    "never": [
+      "A hospital: no clinical white, no blue scrubs, no medical crosses",
+      "A nursery: no cartoon mascot, no gold stars, no babyish words",
+      "A nag: no alarm red, no streaks, no counts of what was missed"
+    ]
+  },
+
+  "principles": {
+    "items": [
+      "One colour means Done. Teal is only for the one thing to press and the time slice, so the eye always knows where to go",
+      "Nothing moves. Same layout every day, Done centred and full width, nothing that matters at an edge",
+      "Digital for when, a slice for how long. A big light 24 hour clock, and a teal slice for the time left within the hour, always beside words",
+      "Rich casing, calm card. The warm colour lives around the edge. The task, the note, the time left and Done always sit on cream",
+      "Big words, few of them. Up to five words for the task, nothing under 18px on the person's screen",
+      "Honest materials. Wood, paper and brass tones, no gloss, no gradients, no fake leather"
+    ]
+  },
+
+  "colour": {
+    "palette": {
+      "base": [
+        { "name": "Cream", "hex": "#FFFDF8", "use": "The task card on Tick's screen. Everything you read or press sits on it" },
+        { "name": "Paper", "hex": "#F5EFE4", "use": "Web page background, the family view. Replaces white" },
+        { "name": "Oat", "hex": "#F1E9DA", "use": "Time pill, quiet sections" },
+        { "name": "Line", "hex": "#E2D8C8", "use": "Card edges and dividers" },
+        { "name": "Oxblood", "hex": "#4A1420", "use": "Default casing around Tick's screen, website header bands, app icon" },
+        { "name": "Walnut", "hex": "#4E3424", "use": "Casing finish, website bands" },
+        { "name": "Marmalade", "hex": "#A84B24", "use": "Casing finish, website bands. Always cream text, never walnut ink" },
+        { "name": "Charcoal", "hex": "#2B2724", "use": "Website footer" }
+      ],
+      "anchor": [
+        { "name": "Walnut ink", "hex": "#1F1A14", "use": "Text and icons on cream. Replaces black" },
+        { "name": "Bark", "hex": "#5E554A", "use": "Second text, labels, input edges on cream" },
+        { "name": "Rose oat", "hex": "#E3C9B8", "use": "Second text on oxblood" },
+        { "name": "Wheat", "hex": "#E0CDB8", "use": "Second text on walnut" }
+      ],
+      "accent": [
+        { "name": "Teal", "hex": "#0E6B68", "use": "Done, the time slice, links. Nothing else" },
+        { "name": "Deep teal", "hex": "#0E4F4C", "use": "Done pressed, icon ink, Ticked tag text" },
+        { "name": "Teal mist", "hex": "#DCEDEA", "use": "Icon halo, Ticked tag" },
+        { "name": "Brass", "hex": "#C9A24A", "use": "Hairline under the clock, marks on the logo, labels on oxblood or walnut. Never text on cream" },
+        { "name": "Toffee", "hex": "#7A3F08", "use": "Today only tag text, on #F8E7CF" }
+      ],
+      "night": [
+        { "name": "Night casing", "hex": "#2A0B12", "use": "Casing after 8pm" },
+        { "name": "Night card", "hex": "#3D141E", "use": "Task card after 8pm" },
+        { "name": "Night bark", "hex": "#C9B8A8", "use": "Second text at night" },
+        { "name": "Night teal", "hex": "#6FC3BC", "use": "Done and the slice at night, with night casing text" },
+        { "name": "Night halo", "hex": "#1F3533", "use": "Icon halo at night" }
+      ],
+      "finishes": [
+        { "name": "Oxblood", "casing": "#4A1420", "text": "#F5EFE4" },
+        { "name": "Walnut", "casing": "#4E3424", "text": "#F5EFE4" },
+        { "name": "Marmalade", "casing": "#A84B24", "text": "#FFFDF8" },
+        { "name": "Sage", "casing": "#C9D6C3", "text": "#1F1A14" },
+        { "name": "Duck egg", "casing": "#C6DCDD", "text": "#1F1A14" }
+      ]
+    },
+    "never": [
+      "#FFFFFF or #000000",
+      "Red or oxblood as a warning. Nothing on Tick means late or missed",
+      "Teal on anything you can't press, other than the slice",
+      "Text or the task on the casing colour, other than the day and the clock",
+      "Walnut ink on marmalade (3.04:1)",
+      "Brass as text on cream (2.10:1)"
+    ],
+    "proportions": {
+      "base": 80,
+      "anchor": 15,
+      "accent": 5,
+      "note": "On Tick's screen the base splits into 35 casing and 45 cream card. On the website and family view it's about 40 rich bands and 40 paper"
+    },
+    "contrast": {
+      "pairs": [
+        { "text": "Paper", "on": "Oxblood", "ratio": "12.99:1", "passes": "AAA" },
+        { "text": "Paper", "on": "Walnut", "ratio": "9.97:1", "passes": "AAA" },
+        { "text": "Cream", "on": "Marmalade", "ratio": "5.59:1", "passes": "AA" },
+        { "text": "Paper", "on": "Charcoal", "ratio": "12.94:1", "passes": "AAA" },
+        { "text": "Rose oat", "on": "Oxblood", "ratio": "9.43:1", "passes": "AAA" },
+        { "text": "Wheat", "on": "Walnut", "ratio": "7.39:1", "passes": "AAA" },
+        { "text": "Brass", "on": "Oxblood", "ratio": "6.20:1", "passes": "AA" },
+        { "text": "Brass", "on": "Walnut", "ratio": "4.75:1", "passes": "AA" },
+        { "text": "Walnut ink", "on": "Cream", "ratio": "16.99:1", "passes": "AAA" },
+        { "text": "Walnut ink", "on": "Paper", "ratio": "15.09:1", "passes": "AAA" },
+        { "text": "Walnut ink", "on": "Oat", "ratio": "14.31:1", "passes": "AAA" },
+        { "text": "Bark", "on": "Cream", "ratio": "7.19:1", "passes": "AAA" },
+        { "text": "Bark", "on": "Paper", "ratio": "6.38:1", "passes": "AA" },
+        { "text": "Bark", "on": "Oat", "ratio": "6.06:1", "passes": "AA" },
+        { "text": "Cream", "on": "Teal", "ratio": "6.22:1", "passes": "AA" },
+        { "text": "Cream", "on": "Deep teal", "ratio": "9.22:1", "passes": "AAA" },
+        { "text": "Teal", "on": "Paper", "ratio": "5.52:1", "passes": "AA" },
+        { "text": "Deep teal", "on": "Teal mist", "ratio": "7.74:1", "passes": "AAA" },
+        { "text": "Toffee", "on": "#F8E7CF", "ratio": "6.81:1", "passes": "AA" },
+        { "text": "Walnut ink", "on": "Sage", "ratio": "11.42:1", "passes": "AAA" },
+        { "text": "Walnut ink", "on": "Duck egg", "ratio": "12.07:1", "passes": "AAA" },
+        { "text": "Paper", "on": "Night casing", "ratio": "15.89:1", "passes": "AAA" },
+        { "text": "Paper", "on": "Night card", "ratio": "13.93:1", "passes": "AAA" },
+        { "text": "Night bark", "on": "Night card", "ratio": "8.28:1", "passes": "AAA" },
+        { "text": "Night casing", "on": "Night teal", "ratio": "8.84:1", "passes": "AAA" },
+        { "text": "Night teal", "on": "Night card", "ratio": "7.75:1", "passes": "AAA" }
+      ]
+    }
+  },
+
+  "typography": {
+    "faces": [
+      { "family": "Atkinson Hyperlegible Next", "weights": [300, 400, 700], "source": "Google Fonts", "why": "Made by the Braille Institute so letters and numbers can't be mixed up" }
+    ],
+    "scale": [
+      { "role": "Clock", "face": "Atkinson Hyperlegible Next", "weight": 300, "size": "96px to 168px", "lineHeight": 0.95, "tracking": "-0.035em", "figures": "tabular" },
+      { "role": "The one thing", "face": "Atkinson Hyperlegible Next", "weight": 700, "size": "44px to 56px", "lineHeight": 1.05, "tracking": "-0.02em" },
+      { "role": "Day", "face": "Atkinson Hyperlegible Next", "weight": "700 + 400", "size": "26px to 40px", "lineHeight": 1.1 },
+      { "role": "Note", "face": "Atkinson Hyperlegible Next", "weight": 400, "size": "24px to 28px", "lineHeight": 1.35 },
+      { "role": "Button", "face": "Atkinson Hyperlegible Next", "weight": 700, "size": "32px to 40px", "lineHeight": 1 },
+      { "role": "Label", "face": "Atkinson Hyperlegible Next", "weight": 700, "size": "18px", "case": "uppercase", "tracking": "0.16em" },
+      { "role": "Family view body", "face": "Atkinson Hyperlegible Next", "weight": 400, "size": "18px to 20px", "lineHeight": 1.5 }
+    ],
+    "rules": [
+      "Nothing on the person's screen is smaller than 18px. Family screens never go below 16px",
+      "Light (300) only for the clock, at 96px and up. Every other word is Regular or Bold",
+      "Sentence case everywhere. Capitals only for tiny tracked labels like NOW",
+      "Times are 24 hour, UK time, with tabular figures: 08:00, 13:00, 19:30"
+    ]
+  },
+
+  "time": {
+    "when": "The big digital clock and the day in words: Wednesday morning",
+    "howLong": "A teal slice out of one hour, shrinking towards twelve o'clock, beside the words In 20 minutes. Over an hour away: no slice, just At 13:00. At zero it becomes a ring and says Now",
+    "rules": [
+      "The slice is always beside words, never instead of them",
+      "It steps once a minute, never ticks, never flashes, never counts seconds"
+    ]
+  },
+
+  "imagery": {
+    "rules": [
+      "Stroke icons only on the person's screen: 24px grid, 1.8px line, round ends, deep teal on a teal mist halo",
+      "One icon per card: medicine, water, food, walk, wash, dress, out, other",
+      "Later, the family can add a photo of the real thing, like the actual blue box",
+      "Product photos show the phone or tablet on a stand in a real home"
+    ],
+    "referenceOnly": [
+      "Roberts radios, Braun and GOV.UK are direction only. Never their logos, crests or product shots",
+      "Never stock photos of old hands, carers in uniform or hospital rooms"
+    ]
+  },
+
+  "components": {
+    "shapes": "32px corners on the task card and Done, 16px on inputs, 999px on pills. One 2px Line edge on cards, no shadows on screen",
+    "items": [
+      { "name": "Done", "spec": "Full width of the cream card, 112px tall, 26 to 32px corners, teal with cream text at 40px Bold and a check icon. Pressed: deep teal, scale 0.98, short buzz. Focus: 4px walnut ink ring 4px out" },
+      { "name": "Not yet (undecided)", "spec": "Same size as Done, 3px dashed Bark edge, Bark text, never faded. For medicine before its time, if we decide to have it" },
+      { "name": "Casing", "spec": "The finish colour fills the screen behind the card. Holds only the day (26px) and the clock (104px Light) in the finish's text colour, plus a 64 by 3px brass hairline" },
+      { "name": "Task card", "spec": "Cream, 32px corners, fills the rest of the screen. NOW label, icon in a 96px halo, the task, the note, the time pill, Done at the bottom" },
+      { "name": "Time pill", "spec": "Oat pill, slice on the left at 48 to 52px, words on the right at 24px Bold" },
+      { "name": "Tag", "spec": "Pill, 18px Bold. Two only: Today only (toffee on #F8E7CF) and Ticked 13:12 (deep teal on teal mist). No warning tag exists" },
+      { "name": "Family list row", "spec": "56px tall, time in Bark, title in Bold, state tag on the right. Not done yet is plain Bark text on oat" },
+      { "name": "Input (family only)", "spec": "56px tall, 16px corners, 2px Bark edge, label above in Bold. The person's screen never has an input" },
+      { "name": "Mark", "spec": "Oxblood disc with a cream tick that doubles as clock hands and four brass hour marks" }
+    ]
+  },
+
+  "layout": {
+    "spacing": [4, 8, 12, 16, 24, 32, 48, 64],
+    "radii": { "pill": "999px", "card": "32px", "button": "26px", "input": "16px", "small": "12px" },
+    "rules": [
+      "Phone first: everything works at 390px wide with no horizontal scroll",
+      "The person's screen is one layout, every time: day, clock, card, Done. Nothing moves when the words change",
+      "Everything centred, nothing that matters at an edge, Done reachable one handed",
+      "Every target at least 48px, Done 112px",
+      "Night face after 8pm: same layout, night colours"
+    ]
+  },
+
+  "motion": {
+    "rules": [
+      "Almost none. The slice steps once a minute",
+      "Done: the check draws in 300ms, then the card fades to the next one in 400ms",
+      "Nothing bounces, flashes, spins or counts down in seconds",
+      "With reduced motion on, everything simply swaps"
+    ]
+  },
+
+  "voice": {
+    "rules": [
+      "One idea a line: up to five words for the thing to do, one real detail in the note",
+      "Kind, never bossy: nothing is ever missed or late, a thing not done just stays next",
+      "Grown up: warm, a little dry, never babyish. No emoji or exclamation marks on the person's screen",
+      "Real things: the blue box, the bus number, the radiator",
+      "House rules: informal, no corporate language, no dashes mid-sentence, every time in UK time"
+    ],
+    "samples": [
+      "Get dressed. Wear the blazer. Doctor at 11:15.",
+      "Nice one. Have a rest.",
+      "All done for today"
+    ],
+    "sayNot": [
+      { "say": "Still to do", "not": "Missed! Overdue" },
+      { "say": "In 20 minutes", "not": "Due 10:50 (T minus 20)" },
+      { "say": "Write the day", "not": "Configure the care schedule" },
+      { "say": "Someone getting back on their feet", "not": "Stroke patient, service user" }
+    ]
+  },
+
+  "audiences": {
+    "views": [
+      { "name": "The person", "spec": "Tick on a stand. Biggest type, one thing, one button, no menus, no typing. The richest screen and the calmest" },
+      { "name": "The family", "spec": "A phone page to write the day and see ticks. Same tokens and type, denser, paper background, still calm" },
+      { "name": "The website", "spec": "build40for40.com/tick. Talks to families and carers in big rich bands. Honest about what it is and isn't, and a bit funny" }
+    ]
+  },
+
+  "references": {
+    "liked": [
+      { "ref": "Roberts radios", "why": "Big rich grounds of oxblood, walnut and marmalade, cream objects on top, teal and brass as small accents, a choice of finishes, the same shape for decades" },
+      { "ref": "Braun under Dieter Rams", "why": "Clean, honest, one colour for the thing you press, nothing decorative" },
+      { "ref": "GOV.UK", "why": "Big bold letters, generous spacing, plain words, works for everyone" },
+      { "ref": "Time Timer", "why": "A shrinking slice shows how long is left without reading a clock face" }
+    ],
+    "disliked": [
+      { "ref": "Clinical care apps", "why": "White and blue, feels like a hospital, design treated as an afterthought" },
+      { "ref": "Cutesy wellness apps", "why": "Mascots, streaks and confetti feel infantilising" },
+      { "ref": "Analog clock faces", "why": "Classy but hard to read after a stroke" }
+    ]
+  },
+
+  "openQuestions": {
+    "items": [
+      "Does Done ever wait, for example medicine before its time?",
+      "Who picks the finish, the person or the family? We think the person",
+      "Does the night face start at a fixed 8pm, or at sunset?",
+      "Today's app and web pages still use navy, yellow and the system font. They move to these tokens",
+      "Test the light 104px clock and the slice with the first user before locking them",
+      "The logo is a draft. landing/index.html and landing/BRAND.md predate this palette and the move to Android"
+    ]
+  }
+}

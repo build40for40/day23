@@ -1,0 +1,126 @@
+/* Tick brand tokens: Kitchen Radio. Source of truth is brand/brand.json.
+   Rich casing, cream card, teal means Done. The Flutter app takes the same values into its theme. */
+
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@300;400;700&display=swap");
+
+:root {
+  /* Base: cream */
+  --cream: #FFFDF8;
+  --paper: #F5EFE4;
+  --oat: #F1E9DA;
+  --line: #E2D8C8;
+
+  /* Base: casings and rich bands */
+  --oxblood: #4A1420;
+  --walnut: #4E3424;
+  --marmalade: #A84B24;
+  --charcoal: #2B2724;
+
+  /* Anchor: ink */
+  --walnut-ink: #1F1A14;
+  --bark: #5E554A;
+  --rose-oat: #E3C9B8;
+  --wheat: #E0CDB8;
+
+  /* Accent: teal means press, brass is a hairline */
+  --teal: #0E6B68;
+  --deep-teal: #0E4F4C;
+  --teal-mist: #DCEDEA;
+  --brass: #C9A24A;
+  --toffee: #7A3F08;
+  --toffee-mist: #F8E7CF;
+
+  /* Finishes the person can pick: casing and its text */
+  --finish-sage: #C9D6C3;
+  --finish-duck-egg: #C6DCDD;
+
+  /* Roles */
+  --casing: var(--oxblood);
+  --casing-text: var(--paper);
+  --casing-text-2: var(--rose-oat);
+  --card: var(--cream);
+  --text: var(--walnut-ink);
+  --text-2: var(--bark);
+  --done: var(--teal);
+  --done-pressed: var(--deep-teal);
+  --done-text: var(--cream);
+  --slice: var(--teal);
+  --halo: var(--teal-mist);
+  --icon: var(--deep-teal);
+  --hairline: var(--brass);
+  --focus: var(--walnut-ink);
+
+  /* Type */
+  --font: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --weight-light: 300;
+  --weight-regular: 400;
+  --weight-bold: 700;
+  --size-clock: clamp(96px, 26vw, 168px);
+  --size-task: clamp(44px, 12vw, 56px);
+  --size-day: clamp(26px, 7vw, 40px);
+  --size-note: clamp(24px, 6.5vw, 28px);
+  --size-button: clamp(32px, 9vw, 40px);
+  --size-label: 18px;
+  --size-body: 19px;
+  --size-small: 16px;
+  --tracking-clock: -0.035em;
+  --tracking-task: -0.02em;
+  --tracking-label: 0.16em;
+
+  /* Space */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Shape */
+  --radius-pill: 999px;
+  --radius-card: 32px;
+  --radius-button: 26px;
+  --radius-input: 16px;
+  --radius-small: 12px;
+  --edge: 2px solid var(--line);
+  --target-min: 48px;
+  --done-height: 112px;
+  --input-height: 56px;
+
+  /* Shadows: none on screen. Only under a device on a stand in product photos */
+  --shadow-photo: 0 24px 48px rgba(31, 26, 20, 0.18);
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --check-draw: 300ms;
+  --card-fade: 400ms;
+}
+
+/* Casing finishes: set data-finish on the root of Tick's screen */
+[data-finish="walnut"] { --casing: var(--walnut); --casing-text: var(--paper); --casing-text-2: var(--wheat); }
+[data-finish="marmalade"] { --casing: var(--marmalade); --casing-text: var(--cream); --casing-text-2: var(--cream); }
+[data-finish="sage"] { --casing: var(--finish-sage); --casing-text: var(--walnut-ink); --casing-text-2: var(--bark); }
+[data-finish="duck-egg"] { --casing: var(--finish-duck-egg); --casing-text: var(--walnut-ink); --casing-text-2: var(--bark); }
+
+/* Night face after 8pm: same layout, deeper colours */
+[data-face="night"] {
+  --casing: #2A0B12;
+  --casing-text: var(--paper);
+  --casing-text-2: #C9B8A8;
+  --card: #3D141E;
+  --text: var(--paper);
+  --text-2: #C9B8A8;
+  --done: #6FC3BC;
+  --done-pressed: #8ED3CD;
+  --done-text: #2A0B12;
+  --slice: #6FC3BC;
+  --halo: #1F3533;
+  --icon: #6FC3BC;
+  --hairline: #8A6E33;
+  --focus: var(--paper);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --check-draw: 0ms; --card-fade: 0ms; }
+}

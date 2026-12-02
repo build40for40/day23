@@ -4,6 +4,8 @@ Tick is Day 23: daily life after stroke.
 
 Day 23 of 40 for 40, Wednesday 2 December 2026, built live on Twitch. Shared context for every repo lives in `../AGENTS.md`. The app is called **Tick** and its website is build40for40.com/tick. The code still uses the slug `day23` (repo, routes, folders, app ID) until the rename lands.
 
+**Read `brand/brand.json` before building any UI or writing anything users will see.** `brand/tokens.css` has the same values as CSS custom properties; the Flutter app takes them into its theme.
+
 **Status:** a basic first build. A to-do list for someone recovering from a stroke: one thing at a time, alarms that bring them back to it, and a way for family to set up the list and see what got done. It started as a copy of the Day 21 repo (`build40for40/day21`), keeping its alarms, test clock, JSON store and Worker plumbing and dropping everything else.
 
 - **Form factor:** a Flutter phone app for Android and iOS, plus two plain web pages. Setup, commands and CI are in `README.md`.
@@ -43,7 +45,7 @@ Notes are on the Superthread page "Day 23 - Stroke Recovery Companion App" (http
 - **Same layout every day.** Nothing moves when the words change. Done sits in the middle, reachable one-handed, and nothing that matters is at an edge.
 - **No typing** in the person's view, ever. Typing belongs to the family.
 - **Calm.** A missed thing just stays next. No red, no streaks, no counts of what was missed.
-- **High contrast and large.** Dark ink on warm paper and one green (`apps/mobile/lib/ui/theme.dart`, `workers/api/landing/day23/app.css`).
+- **High contrast and large.** A rich casing (oxblood, walnut or marmalade) around a cream card, walnut ink on cream, and teal only for Done and the time slice (`brand/brand.json`). Today's `apps/mobile/lib/ui/theme.dart` and `workers/api/landing/day23/app.css` still use the older navy and yellow until they move to these tokens.
 - **Medicine is ticked by the person and nobody else.**
 - **All times are Europe/London.**
 - **Pictures and icons alongside text,** and few words.
@@ -92,7 +94,7 @@ Notes are on the Superthread page "Day 23 - Stroke Recovery Companion App" (http
 
 ## Decided
 
-- **The name is Tick,** served at build40for40.com/tick. The clock ticks and you tick things off. Brand, voice and a draft landing page are in `landing/` (`landing/BRAND.md`).
+- **The name is Tick,** served at build40for40.com/tick. The clock ticks and you tick things off. The brand is Kitchen Radio, in `brand/brand.json` and `brand/tokens.css`. The name shortlist and a draft landing page are in `landing/`.
 - **No voice in this app for now.** If it comes: never the phone's own speech-to-text or text-to-speech, LiveKit for now without being tied to it, and the voice answers what the person reports ("I took my medicine", "well done") more than it gives orders, because stroke-affected speech may trip it up.
 
 ## Still open

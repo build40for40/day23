@@ -14,6 +14,27 @@ From the site, submitted by "as":
 
 > People recovering from stroke or brain injury (attention, memory and sequencing difficulties) moving to supported independent living need help holding daily life together. Build an open-source, modular companion app for iPad/iPhone: a very simple one-task-at-a-time user view plus an admin view for family/carers. Start with: daily planner, appointments, cooking (guided recipes, shopping, food expiry alerts) and a weekly/monthly budget tracker. Needs: no typing, big buttons, UK/EU data with export, GDPR-aware. The first user will help test the initial build and shape its development going forward.
 
+## From the definition session
+
+Notes are on the Superthread page "Day 23 - Stroke Recovery Companion App" (https://app.superthread.com/40for40/page-192-day-23-stroke-recovery-companion-app).
+
+- **The reframe:** help someone with a broken internal to-do list feel independent while their family worries less. An all-in-one app is likely to overwhelm, so we pick one lane and make it really good.
+- **Who it's for:** the stroke survivor first. The family or carer view comes second, mainly so they can see that things got done.
+- **When it bites:** after support ends. Therapy at home, then community rehab, then nothing. The move to independent living is the moment the help drops away.
+- **Reassurance without nagging.** Families spend a lot of time checking in ("did you eat?") and reminders feel like nagging. Being managed feels infantilising, so the person stays in charge even when someone else sets things up.
+
+### What the user is dealing with
+
+- **Fatigue:** the biggest complaint, and rest doesn't fix it. A busy morning can wipe out the afternoon.
+- **Attention:** losing track halfway through a task. Noise and clutter make it worse.
+- **Memory:** forgetting what comes next (did I take my pills, is the hob on), not the past.
+- **Sequencing:** each step is doable, ordering them isn't. Cooking is the classic failure.
+- **Aphasia:** about one in three have trouble with words, reading or typing.
+- **Neglect and vision loss:** some people ignore one side of the screen or the room.
+- **One hand:** weakness on one side is common.
+- **Mood:** depression and lost confidence are common, and a failed task feels like proof they can't cope.
+- **Good and bad days are unpredictable,** so everything has to work on a bad day.
+
 ## Design rules
 
 - **One thing at a time.** The person only ever sees the next thing: an icon, a few words and one big Done.
@@ -23,6 +44,11 @@ From the site, submitted by "as":
 - **High contrast and large.** Dark ink on warm paper and one green (`apps/mobile/lib/ui/theme.dart`, `workers/api/landing/day23/app.css`).
 - **Medicine is ticked by the person and nobody else.**
 - **All times are Europe/London.**
+- **Pictures and icons alongside text,** and few words.
+- **Heavy things go in the morning,** and the day stays light.
+- **Family or a carer does the setup.** The person does the doing.
+- **Gentle check-ins** ("finished breakfast"), never a live tracker.
+- **It joins the routines people already have** (pillboxes, whiteboards, alarms) and doesn't fight them.
 
 ## What's built
 
@@ -58,6 +84,18 @@ From the site, submitted by "as":
 - Different lists for different days of the week.
 - Cooking, shopping, food expiry and the budget tracker from the brief.
 - A name. The repo gets renamed once the app has one, and is served at `build40for40.com/<app>/`.
+
+## Decided
+
+- **No voice in this app for now.** If it comes: never the phone's own speech-to-text or text-to-speech, LiveKit for now without being tied to it, and the voice answers what the person reports ("I took my medicine", "well done") more than it gives orders, because stroke-affected speech may trip it up.
+
+## Still open
+
+- **Where the data lives.** The site brief says UK/EU data with export, the session notes say local data with export. Today the list lives in the Worker.
+
+## Parked
+
+Raised in the session and not being built: an energy battery ("spoons") that shapes the day's list, a fridge photo that spots food about to expire, a private family feed of cooked meals, one tablet per room acting as a "what's next" clock, smart home sensors, an emergency button, and a custom pillbox.
 
 ## Rules
 

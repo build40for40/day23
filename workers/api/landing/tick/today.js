@@ -1,4 +1,4 @@
-// The one thing at a time page: the same face as the app. The next thing, one Done, and the next one peeking out behind.
+// The one thing at a time page, on the Day clock design. The next thing, one Done, and the next one peeking out behind.
 const API = "/day23/api/v1";
 const list = new URLSearchParams(location.search).get("list");
 const $ = (id) => document.getElementById(id);
@@ -24,6 +24,7 @@ function drawCasing() {
   const hour = Number(now.hour);
   const night = hour >= 20 || hour < 6;
   document.documentElement.dataset.face = night ? "night" : "day";
+  document.documentElement.dataset.tod = partOfDay(hour);
   $("clock").textContent = `${now.hour}:${now.minute}`;
   $("clock").setAttribute("aria-label", `The time is ${now.hour}:${now.minute}`);
   $("sky").replaceChildren(icon(night ? "moon" : "sun", 2));

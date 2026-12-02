@@ -137,30 +137,29 @@ a { color: var(--teal); text-underline-offset: 3px; }
 .arrow:hover { box-shadow: inset 0 0 0 2px var(--paper); }
 .arrow svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .gallery-count { min-width: 5em; text-align: center; font-size: 17px; color: var(--wheat); font-variant-numeric: tabular-nums; }
-@media (max-width: 519px) { .slide { min-height: 0; } .phone { width: 230px; } .lock-clock { font-size: 56px; } .lock-done { height: 56px; font-size: 21px; } }
+@media (max-width: 519px) { .slide { min-height: 0; } .phone { width: 230px; } .lock-clock { font-size: 54px; } .lock-done { height: 54px; font-size: 20px; } }
 
-/* The lock screen, drawn in HTML: the app's own face over the lock */
-.lock { height: 100%; border-radius: 32px; background: var(--oxblood); color: var(--paper); display: flex; flex-direction: column; align-items: center; padding: 14px 12px 12px; }
-.lock-bar { height: 22px; display: flex; align-items: center; color: var(--rose-oat); }
+/* The lock screen, drawn in HTML: the Day clock face over the lock */
+.lock { height: 100%; border-radius: 32px; background: #F9F4EA; color: var(--walnut-ink); display: flex; flex-direction: column; align-items: center; padding: 14px 12px 12px; }
+.lock-bar { height: 22px; display: flex; align-items: center; color: var(--bark); }
 .lock-bar span { width: 16px; height: 16px; }
-.lock-clock { margin-top: 12px; font-size: 68px; font-weight: 300; line-height: 0.95; letter-spacing: var(--tracking-clock); font-variant-numeric: tabular-nums; }
-.lock-day { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 16px; color: var(--rose-oat); }
-.lock-day b { color: var(--paper); }
-.lock-day .sun { width: 18px; height: 18px; color: var(--brass); }
-.lock-deck { width: 100%; margin-top: 16px; }
-.lock-card { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 22px; background: var(--cream); color: var(--walnut-ink); }
+.lock-clock { margin-top: 10px; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 64px; font-weight: 300; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.lock-day { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 16px; color: var(--bark); }
+.lock-day b { color: var(--walnut-ink); }
+.lock-day .sun { width: 18px; height: 18px; color: #A8741A; }
+.lock-deck { width: 100%; margin-top: 14px; }
+.lock-card { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 2px solid var(--line); border-radius: 18px; background: var(--cream); color: var(--walnut-ink); box-shadow: 0 6px 14px rgba(60, 45, 25, 0.13); }
 .lock-top { display: flex; align-items: center; gap: 10px; }
-.lock-top b { font-size: 22px; line-height: 1.05; letter-spacing: -0.02em; }
+.lock-top b { font-size: 22px; line-height: 1.02; letter-spacing: -0.02em; }
 .lock .halo { width: 46px; height: 46px; padding: 11px; border-radius: 50%; background: var(--teal-mist); color: var(--deep-teal); }
-.lock-when { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: var(--bark); }
-.lock-when svg { width: 18px; height: 18px; }
-.lock-note { font-size: 14px; line-height: 1.3; }
-.lock-done { display: flex; align-items: center; justify-content: center; gap: 8px; height: 66px; margin-top: 4px; border-radius: 18px; background: var(--teal); color: var(--cream); font-size: 24px; font-weight: 700; }
-.lock-done span { width: 22px; height: 22px; }
-.lock-then { display: flex; align-items: center; justify-content: center; gap: 8px; margin: -16px 10px 0; padding: 24px 10px 10px; border-radius: 0 0 18px 18px; background: var(--oat); color: var(--bark); font-size: 14px; }
-.lock-then span { width: 18px; height: 18px; }
-.lock-hint { margin-top: auto; font-size: 13px; color: var(--rose-oat); }
-.lock-hint::before { content: ""; display: block; width: 72px; height: 4px; margin: 0 auto 8px; border-radius: 2px; background: rgba(227, 201, 184, 0.6); }
+.lock-when { font-size: 15px; color: var(--bark); }
+.lock-note { font-size: 15px; line-height: 1.25; }
+.lock-done { display: flex; align-items: center; justify-content: center; gap: 8px; height: 62px; margin-top: 4px; border-radius: 14px; background: var(--teal); color: var(--cream); font-size: 22px; font-weight: 700; }
+.lock-done span { width: 20px; height: 20px; }
+.lock-then { display: flex; align-items: center; gap: 10px; margin: -2px 12px 0; padding: 12px 14px 10px; border: 2px solid #DDD1BE; border-top: 0; border-radius: 0 0 14px 14px; background: #EDE5D6; color: var(--bark); font-size: 15px; }
+.lock-then span { width: 20px; height: 20px; }
+.lock-hint { margin-top: auto; font-size: 13px; color: var(--bark); }
+.lock-hint::before { content: ""; display: block; width: 72px; height: 4px; margin: 0 auto 8px; border-radius: 2px; background: rgba(94, 85, 74, 0.45); }
 
 /* Waitlist again */
 .join { padding: 88px 0 96px; }

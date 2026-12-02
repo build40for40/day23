@@ -30,7 +30,7 @@ describe("web pages", () => {
     expect(await person.text()).toContain('id="done"');
     const family = await SELF.fetch("https://build40for40.com/day23/family");
     expect(family.status).toBe(200);
-    expect(await family.text()).toContain('id="save"');
+    expect(await family.text()).toContain('id="item-form"');
     expect((await call("/health")).status).toBe(200);
   });
 });

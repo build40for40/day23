@@ -7,7 +7,6 @@ import '../config.dart';
 import '../escalation/alerts.dart';
 import '../list/uk_time.dart';
 import '../services.dart';
-import 'family_screen.dart';
 import 'theme.dart';
 
 /// Whether the setup and test panel is built in. On for now, while the
@@ -157,22 +156,6 @@ class _DebugPanelState extends State<DebugPanel> {
         children: [
           Text('Setup and test panel', style: text.bodyLarge),
           const SizedBox(height: 12),
-          SizedBox(
-            height: 56,
-            child: FilledButton(
-              key: const Key('open-family'),
-              onPressed: () {
-                final navigator = Navigator.of(context);
-                navigator.pop();
-                navigator.push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => FamilyScreen(controller: _c),
-                  ),
-                );
-              },
-              child: const Text('Family view: edit the day, see ticks'),
-            ),
-          ),
           const Label('This phone\'s list'),
           SelectableText(
             id ?? 'No list yet',

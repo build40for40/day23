@@ -131,48 +131,6 @@ class ListController extends ChangeNotifier {
     await services.escalation.schedule(list, now: now, skew: clockSkew);
   }
 
-  /// Family: adds something to every day. Null when it worked, or the
-  /// Worker's code for why not.
-  Future<String?> addItem({
-    required String title,
-    required String time,
-    required String card,
-    String? note,
-  }) => _family(
-    (id, list) => services.api.replace(id, [
-      for (final item in list.items) item.toDraft(),
-      {'title': title, 'time': time, 'card': card, 'note': note},
-    ]),
-  );
-
-  /// Family: takes something off every day.
-  Future<String?> removeItem(String itemId) => _family(
-    (id, list) => services.api.replace(id, [
-      for (final item in list.items)
-        if (item.id != itemId) item.toDraft(),
-    ]),
-  );
-
-  /// Family: ticks something for them, or undoes a tick.
-  Future<String?> setDone(String itemId, {required bool done}) =>
-      _family((id, _) => services.api.setDone(id, itemId, done: done));
-
-  Future<String?> _family(
-    Future<Today> Function(String id, Today list) change,
-  ) async {
-    final id = listId;
-    final list = today;
-    if (id == null || list == null) return 'no_list';
-    try {
-      await _store.setToday(await change(id, list));
-    } on ApiException catch (e) {
-      return e.code;
-    }
-    await reschedule();
-    notifyListeners();
-    return null;
-  }
-
   /// Setup: follows the list with [id] instead. False when it can't be
   /// fetched.
   Future<bool> useList(String id) async {

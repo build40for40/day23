@@ -71,48 +71,6 @@ class FakeWorker {
       }
       return _json({'ticked': null, 'next': day.next?.toJson()});
     }
-    if (request.method == 'PUT') {
-      final items = (jsonDecode(request.body) as Map)['items'] as List;
-      final ticked = {
-        for (final item in day.items)
-          if (item.done) item.id: item,
-      };
-      day = Today(
-        date: day.date,
-        items: [
-          for (final (i, raw as Map<String, Object?>) in items.indexed)
-            ticked[raw['id']] ??
-                Item.fromJson({'id': 'new$i', 'icon': '•', ...raw}),
-        ]..sort((a, b) => a.time.compareTo(b.time)),
-      );
-      return _json(day.toJson());
-    }
-    if (request.method == 'PATCH') {
-      final id = path.split('/').last;
-      final done = (jsonDecode(request.body) as Map)['done'] as bool;
-      final item = day.items.firstWhere((item) => item.id == id);
-      if (done && item.card == 'medicine') {
-        return _json({'error': 'medicine_needs_tap'}, 409);
-      }
-      day = Today(
-        date: day.date,
-        items: [
-          for (final item in day.items)
-            if (item.id != id)
-              item
-            else if (done)
-              Item.fromJson({
-                ...item.toJson(),
-                'done': true,
-                'doneAt': '2026-12-02T09:00:00.000Z',
-                'doneBy': 'family',
-              })
-            else
-              item.cleared(),
-        ],
-      );
-      return _json(day.toJson());
-    }
     return _json(day.toJson());
   }
 

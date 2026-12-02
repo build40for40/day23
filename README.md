@@ -9,11 +9,11 @@ apps/mobile/          Flutter app: the one-thing screen, alarms, setup and test 
   lib/list/           the day's list, UK time, JSON store
   lib/escalation/     a reminder per item and scheduling them
   lib/api/            the Worker's list routes
-  lib/ui/             screens: the one-thing view, the family view, the setup panel
+  lib/ui/             screens: the one-thing view and the setup panel
 workers/api/          Worker at build40for40.com/day23/api/v1: lists in a Durable Object each
 workers/api/landing/  The web pages, served by the same Worker
   day23/index.html    /day23/?list=<id>        the one-thing view
-  day23/family.html   /day23/family?list=<id>  edit the day, see what's ticked
+  day23/family.html   /day23/family?list=<id>  the family view: write the day, see what's ticked
 pnpm-workspace.yaml   pnpm workspace: one lockfile for every JS and TS package
 .github/workflows/    CI, filtered by path
 ```

@@ -4,44 +4,109 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Day 23: the family view</title>
-<link rel="stylesheet" href="/day23/app.css">
+<meta name="referrer" content="no-referrer">
+<title>Tick: the family view</title>
+<link rel="icon" href="/tick/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="/tick/tokens.css">
+<link rel="stylesheet" href="/day23/family.css">
 </head>
 <body>
-<main class="family">
-  <h1>Today's list</h1>
-  <p id="date"></p>
-  <p>Times are UK time. This page checks for ticks every few seconds.</p>
-  <div id="rows"></div>
-  <div class="bar">
-    <button id="add" class="quiet" type="button">Add something</button>
-    <button id="save" type="button">Save the list</button>
+<header class="band">
+  <div class="wrap head">
+    <a class="brand" href="/tick/"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="var(--paper)"/><path d="M16.2 17.4L24 25.2L35.2 11.6" fill="none" stroke="var(--oxblood)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="25.2" r="2.6" fill="var(--oxblood)"/><path d="M24 4.8v2.6M24 40.6v2.6M4.8 24h2.6M40.6 24h2.6" stroke="var(--brass)" stroke-width="2.4" stroke-linecap="round"/></svg>tick</a>
+    <span class="chip">For family</span>
   </div>
-  <p id="message" role="status"></p>
+  <div class="wrap hero">
+    <p class="label" id="kicker">Write the day</p>
+    <h1 id="heading">Their day, set up from your phone</h1>
+    <p class="soft" id="sub">What's on, when, and a picture for each. Then put the list on their phone with a code.</p>
+    <hr class="hairline">
+  </div>
+</header>
 
-  <h2>Links</h2>
-  <div class="links">
-    <a id="person-link">Their one-thing page</a>
-    <a id="export-link">Download the list and its history (JSON)</a>
-    <p>Anyone with these links can see and change this list, so only share them with family and carers.</p>
-    <p>List code for the phone app: <strong id="code"></strong></p>
-    <button id="copy" class="quiet" type="button">Copy the list code</button>
-  </div>
+<main class="wrap">
+  <section id="start" hidden>
+    <div class="panel">
+      <h2>Start a list</h2>
+      <p>We'll fill in a made up day to get you going: medicine and three meals. Change anything you like.</p>
+      <button class="btn" id="new-list" type="button">Start a list</button>
+    </div>
+    <form class="panel" id="open-form" novalidate>
+      <h2>Already have one?</h2>
+      <p>Paste its link, or type the code from Tick's setup on their phone.</p>
+      <label class="field">List code or link
+        <input id="open-code" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="22 letters and numbers">
+      </label>
+      <button class="btn" type="submit">Open the list</button>
+    </form>
+    <p class="message" id="start-message" role="status"></p>
+  </section>
+
+  <section id="day" hidden>
+    <div class="panel" id="welcome" hidden>
+      <h2>Your list is ready</h2>
+      <p>We've filled in a made up day. Change it below, then <a href="#phone">put it on their phone</a>. Save this page's link somewhere safe: it's the way back to this list.</p>
+    </div>
+
+    <div class="section-head">
+      <h2>Today</h2>
+      <p class="small">UK time. Ticks show up here on their own.</p>
+    </div>
+    <ol class="rows" id="rows" aria-live="polite"></ol>
+    <p class="message" id="message" role="status"></p>
+
+    <form class="panel" id="item-form" novalidate>
+      <h2 id="form-title">Add to every day</h2>
+      <label class="field">What
+        <input id="what" type="text" maxlength="60" placeholder="Drink a glass of water" autocapitalize="sentences">
+      </label>
+      <label class="field">When (UK time)
+        <input id="when" type="time" value="12:00">
+      </label>
+      <label class="field">A note for them (optional)
+        <input id="note" type="text" maxlength="160" placeholder="The blue box by the kettle" autocapitalize="sentences">
+      </label>
+      <fieldset>
+        <legend>Which picture goes with it?</legend>
+        <div class="pictures" id="pictures"></div>
+      </fieldset>
+      <div class="buttons">
+        <button class="btn" id="form-submit" type="submit">Add</button>
+        <button class="btn quiet" id="form-cancel" type="button" hidden>Cancel</button>
+      </div>
+      <p class="message" id="form-message" role="status"></p>
+    </form>
+
+    <div class="panel" id="phone">
+      <h2>Put it on their phone</h2>
+      <p>Open Tick on their phone, tap the cog and paste this code.</p>
+      <p class="code" id="code"></p>
+      <div class="buttons">
+        <button class="btn small" id="copy-code" type="button">Copy the code</button>
+        <button class="btn small quiet" id="copy-link" type="button">Copy this page's link</button>
+      </div>
+      <p class="small">Anyone with the code or the link can see and change this list, so keep them to family and carers.</p>
+      <ul class="links">
+        <li><a id="person-link">Their one thing at a time page</a></li>
+        <li><a id="export-link" download>Download the list and its history</a></li>
+        <li><a href="/day23/family">Open a different list</a></li>
+      </ul>
+    </div>
+  </section>
 </main>
-<template id="row">
-  <div class="row">
-    <div class="status waiting"></div>
-    <div class="top">
-      <label>Time<input class="time" type="time" required></label>
-      <label>What<input class="title" type="text" maxlength="60" required></label>
+
+<template id="row-template">
+  <li class="row">
+    <span class="halo" aria-hidden="true"></span>
+    <div class="what">
+      <p class="line"><span class="time"></span><strong class="title"></strong></p>
+      <p class="note"></p>
+      <p class="state"><span class="tag"></span><span class="who"></span></p>
     </div>
-    <div class="mid">
-      <label>Kind<select class="kind"></select></label>
-      <label>Icon<select class="card"></select></label>
-    </div>
-    <label>A few extra words (optional)<input class="note" type="text" maxlength="160"></label>
-    <button class="remove quiet" type="button">Remove</button>
-  </div>
+    <div class="acts"></div>
+  </li>
 </template>
 <script src="/day23/family.js" defer></script>
 </body>

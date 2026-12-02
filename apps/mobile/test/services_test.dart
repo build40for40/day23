@@ -135,39 +135,6 @@ void main() {
     expect(c2.next?.title, 'Breakfast');
   });
 
-  test('family add, tick, undo and remove, and the alarms follow', () async {
-    final worker = FakeWorker();
-    final escalation = FakeEscalation();
-    final c = await fakeController(worker: worker, escalation: escalation);
-    await c.refresh();
-
-    expect(
-      await c.addItem(title: 'Cup of tea', time: '10:15', card: 'water'),
-      isNull,
-    );
-    expect([for (final i in c.today!.items) i.title], contains('Cup of tea'));
-    expect(
-      escalation.scheduled.any(
-        (a) => a.at.isAtSameMomentAs(DateTime.utc(2026, 12, 2, 10, 15)),
-      ),
-      true,
-    );
-
-    expect(await c.setDone('tablets', done: true), 'medicine_needs_tap');
-    expect(await c.setDone('breakfast', done: true), isNull);
-    expect(c.today!.items[1].doneBy, 'family');
-    expect(await c.setDone('breakfast', done: false), isNull);
-    expect(c.today!.items[1].done, false);
-
-    expect(await c.removeItem('walk'), isNull);
-    expect([for (final i in c.today!.items) i.id], isNot(contains('walk')));
-    expect(escalation.scheduled.any((a) => a.payload.itemId == 'walk'), false);
-
-    worker.down = true;
-    expect(await c.removeItem('breakfast'), 'network');
-    expect(c.today!.items, hasLength(3));
-  });
-
   test('the test clock books the alarms that much sooner', () async {
     final escalation = FakeEscalation();
     final c = await fakeController(escalation: escalation);

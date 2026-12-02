@@ -10,7 +10,10 @@
   "assets": { "directory": "./landing", "binding": "ASSETS" },
   "routes": [
     { "pattern": "build40for40.com/day23", "zone_name": "build40for40.com" },
-    { "pattern": "build40for40.com/day23/*", "zone_name": "build40for40.com" }
+    { "pattern": "build40for40.com/day23/*", "zone_name": "build40for40.com" },
+    // The Tick landing page, landing/tick/, until the app itself moves to /tick
+    { "pattern": "build40for40.com/tick", "zone_name": "build40for40.com" },
+    { "pattern": "build40for40.com/tick/*", "zone_name": "build40for40.com" }
   ],
   "durable_objects": {
     "bindings": [

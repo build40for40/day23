@@ -17,8 +17,7 @@ import android.os.IBinder
 /**
  * Keeps the app's one-thing screen on the lock screen all day. Each time the
  * locked phone is woken it puts the app in front, so the next thing is what
- * shows. Runs only while the family has switched "always on the lock screen"
- * on.
+ * shows. On unless the family switches "always on the lock screen" off.
  */
 class LockScreenService : Service() {
     private val screenOn = object : BroadcastReceiver() {
@@ -60,7 +59,10 @@ class LockScreenService : Service() {
         registerReceiver(screenOn, IntentFilter(Intent.ACTION_SCREEN_ON))
     }
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int) = START_STICKY
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (!alwaysOn(this)) stopSelf()
+        return START_STICKY
+    }
 
     override fun onDestroy() {
         unregisterReceiver(screenOn)
@@ -102,7 +104,7 @@ class LockScreenService : Service() {
         private const val ALWAYS_ON = "always_on_lock"
 
         fun alwaysOn(context: Context) =
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(ALWAYS_ON, false)
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(ALWAYS_ON, true)
 
         fun setAlwaysOn(context: Context, on: Boolean) {
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(ALWAYS_ON, on).apply()

@@ -1,0 +1,87 @@
+:root {
+  --bg: #fbf7f0;
+  --ink: #1f1b16;
+  --muted: #6b6258;
+  --card: #ffffff;
+  --line: #e6ddd0;
+  --go: #1f7a4d;
+  --go-ink: #ffffff;
+  --soft: #f1ebe1;
+  --warn: #9a3412;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #171411;
+    --ink: #f4efe8;
+    --muted: #b3a99c;
+    --card: #221e1a;
+    --line: #3a332c;
+    --go: #3fae74;
+    --go-ink: #0d1a12;
+    --soft: #2b2520;
+    --warn: #fb923c;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 1.4;
+  overflow-x: hidden;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.page {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 1rem 1rem 3rem;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.big-button {
+  display: block;
+  width: 100%;
+  min-height: 5rem;
+  border: 0;
+  border-radius: 1.25rem;
+  background: var(--go);
+  color: var(--go-ink);
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.quiet-button {
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  padding: 0.5rem 1rem;
+  min-height: 3rem;
+}

@@ -1,8 +1,23 @@
+node_modules
+dist
+coverage
+*.local
+*.log
+*.tsbuildinfo
+.DS_Store
+
+# Editors
+.vscode/*
+!.vscode/extensions.json
+.idea
+
+# Vitest and Vite
+__screenshots__/
+*.timestamp-*-*.mjs
+
+# Environment and Cloudflare
 .env*
 !.env.example
 .dev.vars*
 !.dev.vars.example
 .wrangler/
-node_modules/
-dist/
-.DS_Store

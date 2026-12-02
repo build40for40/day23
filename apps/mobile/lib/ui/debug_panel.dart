@@ -32,7 +32,6 @@ class DebugButton extends StatelessWidget {
     return IconButton(
       key: const Key('test-panel'),
       tooltip: 'Setup and test panel',
-      color: Calm.soft,
       icon: const Icon(Icons.settings_outlined),
       onPressed: () => showModalBottomSheet<void>(
         context: context,
@@ -46,9 +45,14 @@ class DebugButton extends StatelessWidget {
 
 /// Says so while the app's clock isn't the phone's.
 class TestClockBanner extends StatelessWidget {
-  const TestClockBanner({super.key, required this.controller});
+  const TestClockBanner({
+    super.key,
+    required this.controller,
+    required this.color,
+  });
 
   final ListController controller;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +63,7 @@ class TestClockBanner extends StatelessWidget {
       '${spokenDuration(skew)} ahead of the phone.',
       key: const Key('test-clock'),
       textAlign: TextAlign.center,
-      style: const TextStyle(fontSize: 14, color: Calm.soft),
+      style: TextStyle(fontSize: 14, color: color),
     );
   }
 }

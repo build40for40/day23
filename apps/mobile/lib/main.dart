@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -11,6 +12,7 @@ import 'escalation/escalation.dart';
 import 'escalation/phone_lock.dart';
 import 'list/list_store.dart';
 import 'list/uk_time.dart';
+import 'nfc/stickers.dart';
 import 'services.dart';
 import 'ui/home_screen.dart';
 import 'ui/theme.dart';
@@ -34,6 +36,9 @@ Future<ListController> _start({bool background = false}) async {
       store: store,
       api: ApiClient(base: apiBase),
       escalation: escalation,
+      stickers: Platform.isAndroid && !background
+          ? AndroidStickers()
+          : const NoStickers(),
     ),
     askPermissions: !background,
   );
@@ -67,6 +72,7 @@ class Day23App extends StatefulWidget {
 
 class _Day23AppState extends State<Day23App> with WidgetsBindingObserver {
   StreamSubscription<AlertPayload>? _taps;
+  StreamSubscription<StickerSeen>? _stickers;
   Timer? _timer;
   final _navigator = GlobalKey<NavigatorState>();
 
@@ -74,8 +80,12 @@ class _Day23AppState extends State<Day23App> with WidgetsBindingObserver {
 
   bool get _locked => widget.locked?.value ?? false;
 
+  // Android reads no stickers while locked, so a question still up is
+  // from before the lock and would only be stale on the next wake.
   void _onLock() {
-    if (_locked) _navigator.currentState?.popUntil((route) => route.isFirst);
+    if (!_locked) return;
+    _navigator.currentState?.popUntil((route) => route.isFirst);
+    if (_c.asking != null) _c.notYet();
   }
 
   @override
@@ -84,13 +94,17 @@ class _Day23AppState extends State<Day23App> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     widget.locked?.addListener(_onLock);
     _taps = _c.services.escalation.taps.listen((_) => _c.refresh());
+    _stickers = _c.services.stickers.seen.listen(_c.stickerSeen);
+    unawaited(_c.services.stickers.start());
     _timer = Timer.periodic(refreshEvery, (_) => _c.refresh());
     unawaited(_c.refresh());
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) unawaited(_c.refresh());
+    if (state != AppLifecycleState.resumed) return;
+    unawaited(_c.services.stickers.start());
+    unawaited(_c.refresh());
   }
 
   @override
@@ -99,6 +113,7 @@ class _Day23AppState extends State<Day23App> with WidgetsBindingObserver {
     widget.locked?.removeListener(_onLock);
     _timer?.cancel();
     unawaited(_taps?.cancel());
+    unawaited(_stickers?.cancel());
     super.dispose();
   }
 

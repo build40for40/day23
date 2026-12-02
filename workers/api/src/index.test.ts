@@ -34,6 +34,17 @@ describe("web pages", () => {
     expect((await call("/health")).status).toBe(200);
   });
 
+  it("serves the landing page with its waitlist and hero photo", async () => {
+    const landing = await SELF.fetch("https://build40for40.com/tick/");
+    expect(landing.status).toBe(200);
+    const html = await landing.text();
+    expect(html).toContain('action="/api/forms/access"');
+    expect(html).toContain('name="app" value="tick"');
+    const photo = await SELF.fetch("https://build40for40.com/tick/img/hero-800.jpg");
+    expect(photo.status).toBe(200);
+    expect(photo.headers.get("Content-Type")).toBe("image/jpeg");
+  });
+
   it("sends the old /day23 pages to their new homes, keeping the list", async () => {
     const moved = async (path: string) => (await SELF.fetch(`https://build40for40.com${path}`, { redirect: "manual" })).headers.get("Location");
     expect(await moved("/day23/?list=abc")).toBe("https://build40for40.com/tick/today?list=abc");

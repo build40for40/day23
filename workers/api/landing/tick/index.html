@@ -3,253 +3,182 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tick: one thing at a time</title>
-<meta name="description" content="A free, open source helper for someone getting back on their feet after a stroke. Family write the day from their phone. A spare Android phone or tablet on a stand shows the one thing to do now.">
+<title>Tick: the clock that knows what's next</title>
+<meta name="description" content="A calm, one-thing-at-a-time list for life after a stroke or brain injury. It sits on its charger by the kettle and shows the one thing to do now. Join the waitlist.">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="canonical" href="https://build40for40.com/tick/">
+<meta property="og:title" content="Tick: the clock that knows what's next">
+<meta property="og:description" content="A calm, one-thing-at-a-time list for life after a stroke or brain injury.">
+<meta property="og:image" content="https://build40for40.com/tick/img/hero-1536.jpg">
+<meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- A copy of brand/tokens.css: update both together -->
 <link rel="stylesheet" href="tokens.css">
-<style>
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--paper); color: var(--walnut-ink); font-family: var(--font); font-size: 20px; line-height: 1.5; overflow-x: hidden; }
-p { margin: 0; }
-h1, h2, h3 { margin: 0; line-height: 1.08; letter-spacing: -0.02em; }
-h1 { font-size: clamp(40px, 7vw, 72px); letter-spacing: -0.03em; line-height: 1.02; }
-h2 { font-size: clamp(32px, 4.6vw, 48px); }
-h3 { font-size: 24px; line-height: 1.15; }
-a { color: var(--teal); }
-a:focus-visible, .btn:focus-visible { outline: 4px solid var(--focus); outline-offset: 4px; }
-.on-dark a:focus-visible, .on-dark .btn:focus-visible { outline-color: var(--paper); }
-.wrap { max-width: 1140px; margin: 0 auto; padding: 0 var(--space-4); }
-@media (min-width: 700px) { .wrap { padding: 0 var(--space-6); } }
-.label { font-size: 16px; font-weight: 700; letter-spacing: var(--tracking-label); text-transform: uppercase; }
-.hairline { width: 64px; height: 3px; border-radius: 2px; background: var(--brass); border: 0; margin: 0; }
-
-/* Bands */
-.oxblood { background: var(--oxblood); color: var(--paper); }
-.walnut { background: var(--walnut); color: var(--paper); }
-.marmalade { background: var(--marmalade); color: var(--cream); }
-.charcoal { background: var(--charcoal); color: var(--paper); }
-.oxblood .soft { color: var(--rose-oat); }
-.walnut .soft { color: var(--wheat); }
-.brass-rule { border-bottom: 4px solid var(--brass); }
-
-/* Buttons: teal means press */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px; padding: 0 28px; border-radius: var(--radius-button); text-decoration: none; font-size: 21px; font-weight: 700; }
-.btn-main { background: var(--teal); color: var(--cream); }
-.btn-main:hover { background: var(--deep-teal); }
-.on-dark .btn-main { box-shadow: 0 0 0 2px var(--paper); }
-.btn-quiet { color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
-
-/* Header */
-.site-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 18px; padding-bottom: 18px; }
-.brand { display: flex; align-items: center; gap: 10px; color: var(--paper); text-decoration: none; min-height: 48px; font-size: 32px; font-weight: 700; letter-spacing: -0.04em; }
-.brand svg { width: 42px; height: 42px; flex: none; }
-.pill { display: inline-flex; align-items: center; min-height: 48px; padding: 0 18px; border-radius: var(--radius-pill); color: var(--paper); text-decoration: none; font-size: 17px; font-weight: 700; box-shadow: inset 0 0 0 2px var(--rose-oat); }
-
-/* Hero */
-.hero { display: flex; flex-wrap: wrap; align-items: center; gap: 48px; padding-top: 24px; padding-bottom: 64px; }
-.hero-text { flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
-.hero-text .label { color: var(--brass); }
-.hero-text > p:not(.label) { font-size: 22px; }
-.actions { display: flex; flex-wrap: wrap; gap: 14px; padding-top: 6px; }
-.device-fig { flex: 1 1 320px; min-width: 0; margin: 0 auto; max-width: 360px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
-.device-fig figcaption { font-size: 15px; text-align: center; }
-
-/* The Tick screen, drawn in HTML */
-.device { width: 100%; max-width: 340px; background: var(--walnut-ink); border-radius: 44px; padding: 12px; box-shadow: var(--shadow-photo); }
-.face { background: var(--casing); color: var(--casing-text); border-radius: 34px; padding: 18px 12px 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.face-day { font-size: 19px; font-weight: 700; text-align: center; }
-.face-day span { font-weight: 400; color: var(--casing-text-2); }
-.face-clock { font-size: 76px; font-weight: 300; letter-spacing: var(--tracking-clock); line-height: 0.95; font-variant-numeric: tabular-nums; }
-.face .hairline { width: 48px; margin: 6px 0 8px; background: var(--hairline); }
-.card { width: 100%; background: var(--card); color: var(--text); border-radius: 26px; padding: 16px 14px 14px; display: flex; flex-direction: column; align-items: center; gap: 9px; text-align: center; }
-.card .label { font-size: 13px; color: var(--text-2); }
-.halo { width: 72px; height: 72px; border-radius: 36px; background: var(--halo); display: flex; align-items: center; justify-content: center; }
-.card-task { font-size: 36px; font-weight: 700; line-height: 1.02; letter-spacing: var(--tracking-task); }
-.card-note { font-size: 18px; line-height: 1.3; }
-.time-pill { display: flex; align-items: center; gap: 10px; background: var(--oat); border-radius: var(--radius-pill); padding: 5px 16px 5px 5px; font-size: 18px; font-weight: 700; }
-.done { margin-top: 6px; width: 100%; min-height: 80px; border-radius: 20px; background: var(--done); color: var(--done-text); font-size: 30px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; }
-.slice-face { fill: var(--cream); stroke: var(--bark); }
-.slice-fill { fill: var(--slice); }
-
-/* Sections */
-.section { padding-top: 64px; padding-bottom: 64px; display: flex; flex-direction: column; gap: 32px; }
-.intro { display: flex; flex-direction: column; gap: 14px; max-width: 720px; }
-.intro p { font-size: 21px; }
-.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 16px; }
-.steps li { background: var(--cream); border: var(--edge); border-radius: var(--radius-card); padding: 26px; display: flex; flex-direction: column; gap: 12px; font-size: 19px; }
-.num { width: 48px; height: 48px; flex: none; border-radius: 24px; background: var(--oxblood); color: var(--paper); font-size: 22px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
-.step-head { display: flex; align-items: center; gap: 14px; }
-
-/* Finishes */
-.finishes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 14px; }
-.finishes li { display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; }
-.mini { width: 100%; max-width: 170px; aspect-ratio: 9 / 16; border-radius: 26px; padding: 10px; background: var(--casing); color: var(--casing-text); display: flex; flex-direction: column; align-items: center; gap: 6px; box-shadow: inset 0 0 0 2px rgba(31, 26, 20, 0.08); }
-.mini-clock { font-size: 30px; font-weight: 300; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; padding-top: 6px; }
-.mini-clock { font-size: clamp(22px, 6vw, 30px); }
-.mini-card { flex: 1; width: 100%; background: var(--cream); color: var(--walnut-ink); border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; padding: 8px; }
-.mini-card b { font-size: clamp(14px, 4vw, 18px); line-height: 1.1; margin-bottom: auto; padding-top: 20%; }
-.mini-card span { display: block; width: 100%; height: 26px; border-radius: 9px; background: var(--teal); }
-
-/* Kit */
-.split { display: flex; flex-direction: row; flex-wrap: wrap; gap: 36px; }
-.split > * { flex: 1 1 340px; min-width: 0; }
-.stack { display: flex; flex-direction: column; gap: 16px; }
-.kit { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
-.kit li { display: flex; align-items: flex-start; gap: 16px; background: var(--cream); border: var(--edge); border-radius: 24px; padding: 18px 20px; }
-.kit span.halo { width: 48px; height: 48px; flex: none; display: flex; }
-.kit strong { display: block; font-size: 20px; }
-.kit span { display: block; font-size: 17px; line-height: 1.45; color: var(--bark); }
-
-/* Free band */
-.box { border: 2px solid var(--cream); border-radius: 24px; padding: 22px; }
-.box strong { display: block; font-size: 21px; margin-bottom: 6px; }
-.box p { font-size: 18px; }
-
-/* What it isn't */
-.isnt { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 14px; }
-.isnt li { background: var(--cream); border: var(--edge); border-radius: 24px; padding: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 18px; }
-.isnt strong { font-size: 21px; }
-
-/* Made + footer */
-.made { display: flex; flex-direction: column; gap: 14px; font-size: 20px; }
-.links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
-.links a, .foot a { color: var(--paper); font-weight: 700; min-height: 48px; display: inline-flex; align-items: center; }
-.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-top: 28px; padding-bottom: 40px; font-size: 17px; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-</style>
+<link rel="stylesheet" href="landing.css">
+<link rel="preload" as="image" href="img/hero-800.jpg" imagesrcset="img/hero-800.jpg 800w, img/hero-1536.jpg 1536w" imagesizes="(min-width: 960px) 56vw, 100vw">
 </head>
 <body>
 
-<div class="oxblood on-dark brass-rule">
-  <header class="wrap site-head">
-    <a class="brand" href="#top"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="var(--paper)"/><path d="M16.2 17.4L24 25.2L35.2 11.6" fill="none" stroke="var(--oxblood)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="25.2" r="2.6" fill="var(--oxblood)"/><path d="M24 4.8v2.6M24 40.6v2.6M4.8 24h2.6M40.6 24h2.6" stroke="var(--brass)" stroke-width="2.4" stroke-linecap="round"/></svg>tick</a>
-    <a class="pill" href="https://github.com/build40for40/day23">Get the code</a>
-  </header>
+<header class="band oxblood">
+  <div class="wrap head">
+    <a class="brand" href="#top" aria-label="Tick, back to the top">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="var(--paper)"/><path d="M16.2 17.4L24 25.2L35.2 11.6" fill="none" stroke="var(--oxblood)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="25.2" r="2.6" fill="var(--oxblood)"/><path d="M24 4.8v2.6M24 40.6v2.6M4.8 24h2.6M40.6 24h2.6" stroke="var(--brass)" stroke-width="2.4" stroke-linecap="round"/></svg>
+      tick
+    </a>
+    <a class="head-link" href="#waitlist">Join the waitlist</a>
+  </div>
 
-  <section class="wrap hero" id="top" aria-label="Intro">
+  <section class="wrap hero" id="top" aria-labelledby="hero-h">
+    <picture class="hero-photo">
+      <img src="img/hero-800.jpg" srcset="img/hero-800.jpg 800w, img/hero-1536.jpg 1536w" sizes="(min-width: 960px) 56vw, 100vw" width="1536" height="1024" fetchpriority="high"
+        alt="A tablet on a little wooden stand by the kettle, plugged in. It shows Tick: 10:24 on Wednesday morning, then Get dressed, wear the blazer, doctor at 11:15, and a big Done button.">
+    </picture>
     <div class="hero-text">
-      <p class="label">Free and open source · For families and carers</p>
-      <h1>One thing at a time.</h1>
-      <hr class="hairline">
-      <p class="soft">Tick turns a spare Android phone or tablet into a calm helper for someone getting back on their feet after a stroke. You write the day from your phone. They see the one thing to do now, big and clear, and press Done.</p>
-      <div class="actions">
-        <a class="btn btn-main" href="#how">See how it works</a>
-        <a class="btn btn-quiet" href="#isnt">What it isn't</a>
-      </div>
-    </div>
-
-    <figure class="device-fig">
-      <div class="device" role="img" aria-label="Tick on a phone: Wednesday morning, 10:30. Now: Get dressed. Wear the blazer, doctor at 11:15. In 20 minutes. A big Done button.">
-        <div class="face" aria-hidden="true">
-          <p class="face-day">Wednesday <span>morning</span></p>
-          <p class="face-clock">10:30</p>
-          <hr class="hairline">
-          <div class="card">
-            <p class="label">Now</p>
-            <div class="halo"><svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="var(--icon)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5L4 6l1.5 4.5L7.5 9.5V20.5h9V9.5l2 1L20 6l-5-2.5a3 3 0 0 1-6 0z"/></svg></div>
-            <p class="card-task">Get dressed</p>
-            <p class="card-note">Wear the blazer. Doctor at 11:15.</p>
-            <div class="time-pill">
-              <svg viewBox="0 0 100 100" width="40" height="40"><circle class="slice-face" cx="50" cy="50" r="47" stroke-width="3"/><path class="slice-fill" d="M50 50 L50 12 A38 38 0 0 1 82.91 69 Z"/><circle cx="50" cy="50" r="5" fill="var(--walnut-ink)"/></svg>
-              In 20 minutes
-            </div>
-            <div class="done"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Done</div>
-          </div>
+      <h1 id="hero-h">The clock that knows what's next.</h1>
+      <p class="lede">A calm, one-thing-at-a-time list for life after a stroke or brain injury.</p>
+      <form class="waitlist" action="/api/forms/access" method="post" data-waitlist>
+        <input type="hidden" name="app" value="tick">
+        <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <label class="field-label" for="email-top">Get on the waitlist</label>
+        <div class="field-row">
+          <input id="email-top" type="email" name="email" required maxlength="254" autocomplete="email" inputmode="email" placeholder="you@example.com">
+          <button type="submit">Join</button>
         </div>
-      </div>
-      <figcaption class="soft">Made-up day, made-up people.</figcaption>
-    </figure>
+        <p class="form-status" role="status" aria-live="polite"></p>
+      </form>
+      <p class="form-done" hidden><span class="done-tick" data-icon="check"></span>You're on the list. We'll write when it's ready for your kitchen.</p>
+      <p class="hero-note">Every sign-up shows us how much interest there is in carrying Tick forward.</p>
+    </div>
   </section>
-</div>
+</header>
 
 <main>
-  <section id="how" class="wrap section" aria-labelledby="how-h">
-    <div class="intro">
-      <p class="label" style="color: var(--bark)">How it works</p>
-      <h2 id="how-h">You set it up. They stay in charge.</h2>
+  <section class="problem" aria-labelledby="problem-h">
+    <div class="wrap narrow">
+      <p class="label">The problem</p>
+      <h2 id="problem-h">Every step is still doable. Holding the day together isn't.</h2>
+      <p>After a stroke or brain injury, help comes in waves: hospital, therapy at home, community rehab. Then support suddenly stops, and the stress spikes for the person and their family alike.</p>
     </div>
-    <ol class="steps">
-      <li><div class="step-head"><span class="num">1</span><h3>Write the day</h3></div><p>Add the daily routine once from your own phone: tablets, meals, a walk, getting dressed. Change it whenever you like, wherever you are.</p></li>
-      <li><div class="step-head"><span class="num">2</span><h3>It sits on a stand</h3></div><p>A spare phone or tablet lives on its charger in the kitchen or the living room. It shows the time, the one thing to do now and how long until it's due. Nothing else.</p></li>
-      <li><div class="step-head"><span class="num">3</span><h3>A gentle nudge</h3></div><p>When it's time, the phone's own alarm goes off, even with no signal. Press Done and the next thing appears. A thing not done just stays next. No red, no telling off.</p></li>
-      <li><div class="step-head"><span class="num">4</span><h3>You see the ticks</h3></div><p>Your page shows what's been ticked and when. Fewer "did you eat?" calls, and you know when a ring would actually help.</p></li>
-    </ol>
   </section>
 
-  <section class="walnut on-dark" aria-labelledby="finish-h">
-    <div class="wrap section">
-      <div class="intro">
-        <p class="label" style="color: var(--brass)">Pick a finish</p>
-        <h2 id="finish-h">Like choosing a radio, not a hospital gadget.</h2>
-        <p class="soft">They pick the colour around the edge. The middle never changes, so the task and the Done button always look the same, on a good day or a bad one.</p>
+  <section class="fit" aria-labelledby="fit-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="fit-h">Designed around you.</h2>
+        <p>We spent a lot of time thinking about where Tick lives, how it's used and how it fits into the routines you already have.</p>
       </div>
-      <ul class="finishes">
-        <li><div class="mini" aria-hidden="true"><p class="mini-clock">10:30</p><div class="mini-card"><b>Lunch</b><span></span></div></div>Oxblood</li>
-        <li><div class="mini" data-finish="walnut" style="box-shadow: inset 0 0 0 2px var(--wheat)" aria-hidden="true"><p class="mini-clock">10:30</p><div class="mini-card"><b>Lunch</b><span></span></div></div>Walnut</li>
-        <li><div class="mini" data-finish="marmalade" aria-hidden="true"><p class="mini-clock">10:30</p><div class="mini-card"><b>Lunch</b><span></span></div></div>Marmalade</li>
-        <li><div class="mini" data-finish="sage" aria-hidden="true"><p class="mini-clock">10:30</p><div class="mini-card"><b>Lunch</b><span></span></div></div>Sage</li>
-        <li><div class="mini" data-finish="duck-egg" aria-hidden="true"><p class="mini-clock">10:30</p><div class="mini-card"><b>Lunch</b><span></span></div></div>Duck egg</li>
-      </ul>
+
+      <table class="pairs">
+        <thead>
+          <tr><th scope="col">What gets hard</th><th scope="col">What Tick does</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row"><strong>Forgetting what comes next</strong><span>Did I take my pills?</span></th><td>Shows the one next thing, and keeps track of what's done.</td></tr>
+          <tr><th scope="row"><strong>Losing track halfway through</strong><span>Clutter and noise make it worse.</span></th><td>A calm screen with nothing else on it.</td></tr>
+          <tr><th scope="row"><strong>Doing things in the right order</strong></th><td>One thing at a time, in the order you and your family set.</td></tr>
+          <tr><th scope="row"><strong>Family worry</strong><span>"Did you eat?"</span></th><td>Family or a carer set up the list on their own phone, and see what got ticked and when.</td></tr>
+          <tr><th scope="row"><strong>New habits are hard to build</strong><span>And phones get lost, locked or flat.</span></th><td>It sits next to the wall clock, or lives in a common place because you already look there several times a day.</td></tr>
+          <tr><th scope="row"><strong>Words and typing get hard</strong><span>About one in three people, after a stroke.</span></th><td>Icons, few words and one big Done. No typing, ever.</td></tr>
+          <tr><th scope="row"><strong>One hand is often weak</strong><span>Usually the one you'd use.</span></th><td>No typing and nothing that needs two hands. Done sits in the middle, easy to reach with either hand.</td></tr>
+        </tbody>
+      </table>
+
+      <aside class="stickers" aria-labelledby="stickers-h">
+        <div class="sticker-art" aria-hidden="true">
+          <span class="sticker" data-icon="medicine"></span>
+          <span class="sticker" data-icon="water"></span>
+          <span class="sticker" data-icon="out"></span>
+        </div>
+        <div>
+          <h3 id="stickers-h">Tap a sticker to cross it off.</h3>
+          <p>After a brain injury, even unlocking a phone, finding the app, scrolling a list and pressing a button can be a lot, especially while sequencing or movement is still hard. So we made NFC stickers. Put one on the pill box or by the kettle, tap the phone on it, and that thing is crossed off. Works on Android today.</p>
+        </div>
+      </aside>
     </div>
   </section>
 
-  <section class="wrap section split" aria-labelledby="kit-h">
-    <div class="stack">
-      <h2 id="kit-h">No new kit to buy.</h2>
-      <p>A cheap spare Android phone or tablet is plenty. It lives on its charger, so the battery never matters, and it does one job, so there's nothing to get lost in.</p>
-    </div>
-    <ul class="kit">
-      <li><span class="halo"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="var(--icon)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></span><div><strong>A spare Android phone or tablet</strong><span>An old one from the drawer is fine.</span></div></li>
-      <li><span class="halo"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="var(--icon)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21h10M12 21v-5M5 16h14l-2-13H7z"/></svg></span><div><strong>A stand and a charger</strong><span>Somewhere they already look: by the kettle, the clock or the telly.</span></div></li>
-      <li><span class="halo"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="var(--icon)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 13h3M8 16h6"/></svg></span><div><strong>Your own phone</strong><span>To write the day and see what's been ticked. Any phone with a browser.</span></div></li>
-    </ul>
-  </section>
-
-  <section class="marmalade on-dark" aria-labelledby="free-h">
-    <div class="wrap section split">
-      <div class="stack">
-        <h2 id="free-h">Free, and it stays free.</h2>
-        <p>Tick is made by 40 for 40, a community project. There's nothing to buy from us, no ads and no investors. The code is open under the MIT licence, so anyone can check it, run it or make it better.</p>
-        <a class="btn btn-main" style="align-self: flex-start" href="https://github.com/build40for40/day23">See the code on GitHub</a>
+  <section class="band walnut views" aria-labelledby="views-h">
+    <div class="wrap views-grid">
+      <div class="views-text">
+        <p class="label">Three views</p>
+        <h2 id="views-h">One list, wherever you look.</h2>
+        <ol class="view-list" aria-label="Choose a view">
+          <li><button type="button" aria-current="true" aria-controls="slide-clock" data-slide="0"><strong>The clock</strong><span>A spare tablet on a stand, or mounted next to the clock. The time, the one thing to do now and a big Done. Nothing else.</span></button></li>
+          <li><button type="button" aria-controls="slide-lock" data-slide="1"><strong>The lock screen</strong><span>On their own Android phone, the next thing and Done show without unlocking.</span></button></li>
+          <li><button type="button" aria-controls="slide-family" data-slide="2"><strong>The family page</strong><span>Write the day from your phone and see what got ticked, and when. The only place with any typing.</span></button></li>
+        </ol>
       </div>
-      <div class="stack">
-        <div class="box"><strong>Only share the link with family</strong><p>For now, anyone with your list's link can see it, so keep it to family and carers. Proper sign-in comes before anyone relies on it, and you can download the whole list and its history any time.</p></div>
-        <div class="box"><strong>Coming later, maybe</strong><p>Cooking one step at a time, a calm voice that answers back, and one day a proper Tick clock of its own.</p></div>
+
+      <div class="gallery">
+        <div class="slides" tabindex="0" aria-label="Pictures of the three views">
+          <figure class="slide" id="slide-clock">
+            <div class="tablet"><img src="img/today-tablet.jpg" width="1280" height="800" alt="Tick on a tablet: 10:24, Wednesday morning, 2 December. Get dressed at 10:30, in 6 minutes. Wear the blazer, doctor at 11:15. A big Done button, and Doctor peeking out underneath."></div>
+            <figcaption>The clock, on a tablet by the kettle</figcaption>
+          </figure>
+
+          <figure class="slide" id="slide-lock">
+            <div class="phone" role="img" aria-label="Tick on a locked Android phone: 08:02, Wednesday morning. Morning tablets, the blue box by the kettle, now. A big Done button, and breakfast next. Swipe up to unlock.">
+              <div class="lock" aria-hidden="true">
+                <div class="lock-bar"><span data-icon="lock"></span></div>
+                <p class="lock-clock">08:02</p>
+                <p class="lock-day"><span class="sun" data-icon="sun"></span><b>Wednesday</b> morning</p>
+                <div class="lock-deck">
+                  <div class="lock-card">
+                    <div class="lock-top"><span class="halo" data-icon="medicine"></span><b>Morning tablets</b></div>
+                    <p class="lock-when"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="var(--cream)" stroke="var(--line)" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="var(--teal)"/></svg>08:00 · Now</p>
+                    <p class="lock-note">The blue box by the kettle.</p>
+                    <div class="lock-done"><span data-icon="check"></span>Done</div>
+                  </div>
+                  <div class="lock-then"><span data-icon="food"></span>Breakfast</div>
+                </div>
+                <p class="lock-hint">Swipe up to unlock</p>
+              </div>
+            </div>
+            <figcaption>The lock screen, on Android</figcaption>
+          </figure>
+
+          <figure class="slide" id="slide-family">
+            <div class="phone"><img src="img/family-phone.jpg" width="780" height="1688" loading="lazy" alt="The family page on a phone: Wed 2 Dec. Morning tablets and breakfast are crossed off with the time they were done. Get dressed, doctor, lunch, a short walk and evening tablets are still to come, each with a tick and a bin button, except the tablets, which are theirs to tick."></div>
+            <figcaption>The family page, on your phone</figcaption>
+          </figure>
+        </div>
+        <div class="gallery-nav">
+          <button type="button" class="arrow" data-step="-1" aria-label="Previous view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <p class="gallery-count" aria-hidden="true"><span data-count>1</span> of 3</p>
+          <button type="button" class="arrow" data-step="1" aria-label="Next view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
       </div>
     </div>
   </section>
 
-  <section id="isnt" class="wrap section" aria-labelledby="isnt-h">
-    <div class="intro">
-      <h2 id="isnt-h">What it isn't</h2>
-      <p>Being straight with you, because you have enough to think about.</p>
+
+  <section class="band oxblood join" id="waitlist" aria-labelledby="join-h">
+    <div class="wrap narrow">
+      <h2 id="join-h">Vote with your email.</h2>
+      <p class="lede">We're building 40 apps in 40 days. Help us know what to continue building by adding your email, which we'll count as a vote. We'll only write when there's something to try.</p>
+      <form class="waitlist" action="/api/forms/access" method="post" data-waitlist>
+        <input type="hidden" name="app" value="tick">
+        <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <label class="field-label" for="email-bottom">Your email</label>
+        <div class="field-row">
+          <input id="email-bottom" type="email" name="email" required maxlength="254" autocomplete="email" inputmode="email" placeholder="you@example.com">
+          <button type="submit">Join</button>
+        </div>
+        <p class="form-status" role="status" aria-live="polite"></p>
+      </form>
+      <p class="form-done" hidden><span class="done-tick" data-icon="check"></span>You're on the list. We'll write when it's ready for your kitchen.</p>
     </div>
-    <ul class="isnt">
-      <li><strong>Not a medical device</strong><span>It doesn't diagnose, treat or monitor anything. It's a list, made big and calm.</span></li>
-      <li><strong>Not an emergency alarm</strong><span>It won't call anyone if something goes wrong. For emergencies use 999 or a proper personal alarm.</span></li>
-      <li><strong>Not proof tablets were taken</strong><span>A tick means someone pressed Done, nothing more. Keep using the blister pack and the pharmacist's checks.</span></li>
-      <li><strong>Not a stand-in for people</strong><span>It helps between visits from family, carers and therapists. It doesn't replace any of them.</span></li>
-      <li><strong>Not finished</strong><span>It was built in a day. It grows with the first person using it and anyone who wants to help.</span></li>
-    </ul>
   </section>
 </main>
 
-<footer class="charcoal on-dark">
-  <div class="wrap section made" aria-labelledby="made-h">
-    <h2 id="made-h">Built live, in a day</h2>
-    <p>Made on Day 23 of 40 for 40, live on Twitch on Wednesday 2 December 2026. The first person using it is helping decide what comes next.</p>
-    <p class="links"><a href="https://build40for40.com">build40for40.com</a><a href="https://www.twitch.tv/40for40">Watch on Twitch</a></p>
-  </div>
+<footer class="band charcoal">
   <div class="wrap foot">
-    <p>Made in London by 40 for 40 · MIT licence</p>
-    <a href="mailto:hello@40for40.app">hello@40for40.app</a>
+    <p>Tick was built live on Day 23 of <a href="https://build40for40.com">40 for 40</a>, on Wednesday 2 December 2026. It's a calm to-do list, not a medical device or an emergency alarm.</p>
   </div>
 </footer>
 
+<script src="icons.js"></script>
+<script src="landing.js"></script>
 </body>
 </html>

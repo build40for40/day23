@@ -19,7 +19,7 @@ void main() {
     return controller;
   }
 
-  testWidgets('shows the next thing only, with one Done in the middle', (
+  testWidgets('shows the thing to do now, with one Done in the middle', (
     tester,
   ) async {
     await open(tester, FakeWorker());
@@ -27,8 +27,18 @@ void main() {
     expect(find.text('Morning tablets'), findsOneWidget);
     expect(find.text('The blue box by the kettle'), findsOneWidget);
     expect(find.text('08:00'), findsOneWidget);
-    expect(find.text('Breakfast'), findsNothing);
+    // The next thing only peeks out from behind, quietly.
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('then')),
+        matching: find.text('Breakfast'),
+      ),
+      findsOneWidget,
+    );
     expect(find.byType(TextField), findsNothing);
+    expect(find.byKey(const Key('clock')), findsOneWidget);
+    expect(find.text('2 December'), findsOneWidget);
+    expect(find.textContaining('Wednesday'), findsOneWidget);
 
     final done = tester.getRect(find.byKey(const Key('done')));
     expect(done.center.dx, 195);
@@ -47,10 +57,36 @@ void main() {
     await tester.tap(find.byKey(const Key('done')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Breakfast'), findsOneWidget);
+    expect(find.byKey(const Key('title')), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(const Key('title'))).data,
+      'Breakfast',
+    );
     expect(find.text('Morning tablets'), findsNothing);
     expect(worker.day.items.first.done, true);
     expect(tester.getRect(find.byKey(const Key('done'))), before);
+
+    // For a moment it says how many are done, then it goes.
+    expect(find.text('1 done today'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 7));
+    expect(find.byKey(const Key('moment')), findsNothing);
+  });
+
+  testWidgets('Undo straight after Done puts it back', (tester) async {
+    final worker = FakeWorker();
+    await open(tester, worker);
+
+    await tester.tap(find.byKey(const Key('done')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('undo')));
+    await tester.pumpAndSettle();
+
+    expect(worker.day.items.first.done, false);
+    expect(
+      tester.widget<Text>(find.byKey(const Key('title'))).data,
+      'Morning tablets',
+    );
+    expect(find.byKey(const Key('moment')), findsNothing);
   });
 
   testWidgets('a missed thing just stays next, with no red and no counts', (
@@ -144,6 +180,8 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.ensureVisible(find.byKey(const Key('add')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('add')));
     await tester.pumpAndSettle();
 

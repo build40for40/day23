@@ -108,11 +108,7 @@ class _FamilyScreenState extends State<FamilyScreen> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Family view'),
-        backgroundColor: Calm.paper,
-        foregroundColor: Calm.ink,
-      ),
+      appBar: AppBar(title: const Text('Family view')),
       body: ListenableBuilder(
         listenable: _c,
         builder: (context, _) {
@@ -192,7 +188,19 @@ class _FamilyScreenState extends State<FamilyScreen> {
                   for (final card in cards)
                     ChoiceChip(
                       key: Key('card-${card.id}'),
-                      label: Text('${card.emoji} ${card.label}'),
+                      avatar: cardGlyph(
+                        card.id,
+                        size: 20,
+                        color: Brand.deepTeal,
+                      ),
+                      label: Text(card.label),
+                      showCheckmark: false,
+                      selectedColor: Brand.tealMist,
+                      backgroundColor: Brand.cream,
+                      side: BorderSide(
+                        color: _card == card.id ? Brand.teal : Brand.line,
+                        width: 2,
+                      ),
                       selected: _card == card.id,
                       onSelected: (_) => setState(() {
                         _card = card.id;
@@ -239,13 +247,22 @@ class _ItemRow extends StatelessWidget {
     final note = item.note;
     return Container(
       decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: Color(0xFFC9C3B4))),
+        border: Border(bottom: BorderSide(color: Brand.line)),
       ),
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
         children: [
           ExcludeSemantics(
-            child: Text(item.icon, style: const TextStyle(fontSize: 28)),
+            child: Container(
+              width: 44,
+              height: 44,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(
+                color: Brand.tealMist,
+                shape: BoxShape.circle,
+              ),
+              child: cardGlyph(item.card, size: 24, color: Brand.deepTeal),
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(

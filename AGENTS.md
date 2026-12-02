@@ -1,6 +1,8 @@
-# Day 23: Daily life after stroke
+# Tick
 
-Day 23 of 40 for 40, Wednesday 2 December 2026, built live on Twitch. Shared context for every repo lives in `../AGENTS.md`. The app has no name yet, so the slug is `day23` everywhere until it does.
+Tick is Day 23: daily life after stroke.
+
+Day 23 of 40 for 40, Wednesday 2 December 2026, built live on Twitch. Shared context for every repo lives in `../AGENTS.md`. The app is called **Tick** and its website is build40for40.com/tick. The code still uses the slug `day23` (repo, routes, folders, app ID) until the rename lands.
 
 **Status:** a basic first build. A to-do list for someone recovering from a stroke: one thing at a time, alarms that bring them back to it, and a way for family to set up the list and see what got done. It started as a copy of the Day 21 repo (`build40for40/day21`), keeping its alarms, test clock, JSON store and Worker plumbing and dropping everything else.
 
@@ -86,10 +88,11 @@ Notes are on the Superthread page "Day 23 - Stroke Recovery Companion App" (http
 - NFC cards that tick by tap, from the first prototype.
 - Different lists for different days of the week.
 - Cooking, shopping, food expiry and the budget tracker from the brief.
-- A name. The repo gets renamed once the app has one, and is served at `build40for40.com/<app>/`.
+- The rename to Tick: the repo, the Worker routes in `wrangler.jsonc`, `workers/api/landing/day23/`, `package.json` and the app ID still say `day23`, and the site moves to build40for40.com/tick.
 
 ## Decided
 
+- **The name is Tick,** served at build40for40.com/tick. The clock ticks and you tick things off. Brand, voice and a draft landing page are in `landing/` (`landing/BRAND.md`).
 - **No voice in this app for now.** If it comes: never the phone's own speech-to-text or text-to-speech, LiveKit for now without being tied to it, and the voice answers what the person reports ("I took my medicine", "well done") more than it gives orders, because stroke-affected speech may trip it up.
 
 ## Still open

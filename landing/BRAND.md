@@ -1,6 +1,6 @@
-# Day 23 name and brand (draft)
+# Tick: name and brand
 
-A proposal for the team to pick from on stream. **Tick** is the working name in `index.html` and nothing else in the repo is renamed.
+The team picked **Tick** on Day 23. The website is build40for40.com/tick. The shortlist below is kept for the record.
 
 ## Names
 

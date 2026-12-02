@@ -90,11 +90,11 @@ Notes are on the Superthread page "Day 23 - Stroke Recovery Companion App" (http
 - NFC cards that tick by tap, from the first prototype.
 - Different lists for different days of the week.
 - Cooking, shopping, food expiry and the budget tracker from the brief.
-- The rename to Tick: the repo, the Worker routes in `wrangler.jsonc`, `workers/api/landing/day23/`, `package.json` and the app ID still say `day23`, and the site moves to build40for40.com/tick.
+- The rename to Tick: the repo, the Worker routes in `wrangler.jsonc`, `workers/api/landing/day23/`, `package.json` and the app ID still say `day23`, and the app moves to build40for40.com/tick (only the landing page is there so far).
 
 ## Decided
 
-- **The name is Tick,** served at build40for40.com/tick. The clock ticks and you tick things off. The brand is Kitchen Radio, in `brand/brand.json` and `brand/tokens.css`. The name shortlist and a draft landing page are in `landing/`.
+- **The name is Tick,** served at build40for40.com/tick. The clock ticks and you tick things off. The brand is Kitchen Radio, in `brand/brand.json` and `brand/tokens.css`. The name shortlist is in `brand/names.md`. The landing page is `workers/api/landing/tick/`, served at build40for40.com/tick by the same Worker, with a copy of `brand/tokens.css` beside it.
 - **No voice in this app for now.** If it comes: never the phone's own speech-to-text or text-to-speech, LiveKit for now without being tied to it, and the voice answers what the person reports ("I took my medicine", "well done") more than it gives orders, because stroke-affected speech may trip it up.
 
 ## Still open

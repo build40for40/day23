@@ -2,7 +2,7 @@
 
 The team picked **Tick** on Day 23. The website is build40for40.com/tick. The shortlist below is kept for the record.
 
-The brand itself (Kitchen Radio: palette, type, components, voice) lives in `../brand/brand.json` and `../brand/tokens.css`. This file is just the naming record.
+The brand itself (Kitchen Radio: palette, type, components, voice) lives in `brand.json` and `tokens.css` next to this file. This file is just the naming record.
 
 ## Names
 
@@ -24,4 +24,4 @@ Not checked: UK trademarks, Google Play in depth, domains and social handles. Th
 
 ## Mark
 
-A round clock whose hands sit at ten past ten, which also makes a tick: paper hands on an oxblood disc with four brass hour marks (`mark.svg`). On oxblood, flip it to an oxblood tick on a paper disc. The wordmark is the name in lower case, Atkinson Hyperlegible Next Bold, tracked minus 4%.
+A round clock whose hands sit at ten past ten, which also makes a tick: paper hands on an oxblood disc with four brass hour marks (`workers/api/landing/tick/mark.svg`). On oxblood, flip it to an oxblood tick on a paper disc. The wordmark is the name in lower case, Atkinson Hyperlegible Next Bold, tracked minus 4%.

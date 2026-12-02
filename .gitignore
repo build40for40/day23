@@ -34,3 +34,6 @@ apps/mobile/ios/Flutter/flutter_export_environment.sh
 apps/mobile/ios/Runner/GeneratedPluginRegistrant.*
 apps/mobile/ios/Pods/
 apps/mobile/ios/.symlinks/
+apps/mobile/android/gradlew
+apps/mobile/android/gradlew.bat
+apps/mobile/android/gradle/wrapper/gradle-wrapper.jar

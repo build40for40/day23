@@ -2,6 +2,7 @@ import 'package:day23/list/uk_time.dart';
 import 'package:day23/main.dart';
 import 'package:day23/services.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/fakes.dart';
@@ -151,5 +152,74 @@ void main() {
       worker.day.items.map((i) => (i.title, i.time, i.card)),
       contains(('Evening shower', '12:00', 'wash')),
     );
+  });
+
+  testWidgets(
+    'over the lock it only offers Done, and locking shuts the panel',
+    (tester) async {
+      final worker = FakeWorker();
+      final controller = await fakeController(worker: worker);
+      final locked = ValueNotifier(false);
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(Day23App(controller: controller, locked: locked));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('test-panel')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('open-family')));
+      await tester.pumpAndSettle();
+
+      locked.value = true;
+      await tester.pumpAndSettle();
+
+      expect(find.text('Morning tablets'), findsOneWidget);
+      expect(find.byKey(const Key('test-panel')), findsNothing);
+      expect(find.byKey(const Key('open-family')), findsNothing);
+      expect(find.byKey(const Key('add-title')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('done')));
+      await tester.pumpAndSettle();
+      expect(find.text('Breakfast'), findsOneWidget);
+      expect(worker.day.items.first.done, true);
+
+      locked.value = false;
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('test-panel')), findsOneWidget);
+    },
+  );
+
+  testWidgets('the setup panel switches always on the lock screen', (
+    tester,
+  ) async {
+    final calls = <MethodCall>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('day23/lock'),
+      (call) async {
+        calls.add(call);
+        return call.method == 'alwaysOn' ? false : null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('day23/lock'),
+        null,
+      ),
+    );
+    await open(tester, FakeWorker());
+
+    await tester.tap(find.byKey(const Key('test-panel')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('always-on-lock')));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester
+          .widget<SwitchListTile>(find.byKey(const Key('always-on-lock')))
+          .value,
+      true,
+    );
+    expect([
+      for (final call in calls) (call.method, call.arguments),
+    ], contains(('setAlwaysOn', true)));
   });
 }

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../config.dart';
 import '../escalation/alerts.dart';
+import '../escalation/phone_lock.dart';
 import '../list/uk_time.dart';
 import '../services.dart';
 import 'family_screen.dart';
@@ -80,6 +81,7 @@ class _DebugPanelState extends State<DebugPanel> {
   Timer? _tick;
   int? _pending;
   String _message = '';
+  var _alwaysOn = false;
 
   ListController get _c => widget.controller;
 
@@ -90,6 +92,11 @@ class _DebugPanelState extends State<DebugPanel> {
       if (mounted) setState(() {});
     });
     unawaited(_count());
+    unawaited(
+      PhoneLock.alwaysOn().then((on) {
+        if (mounted) setState(() => _alwaysOn = on);
+      }),
+    );
   }
 
   @override
@@ -172,6 +179,20 @@ class _DebugPanelState extends State<DebugPanel> {
               },
               child: const Text('Family view: edit the day, see ticks'),
             ),
+          ),
+          SwitchListTile(
+            key: const Key('always-on-lock'),
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Always show on the lock screen'),
+            subtitle: const Text(
+              'The next thing and Done, every time the phone is woken. '
+              'Android only.',
+            ),
+            value: _alwaysOn,
+            onChanged: (on) async {
+              setState(() => _alwaysOn = on);
+              await PhoneLock.setAlwaysOn(on);
+            },
           ),
           const Label('This phone\'s list'),
           SelectableText(

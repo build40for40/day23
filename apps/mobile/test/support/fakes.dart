@@ -128,6 +128,9 @@ class FakeEscalation implements Escalation {
   final scheduled = <PlannedAlert>[];
   final fired = <PlannedAlert>[];
 
+  /// What the notification that stays up says.
+  PlannedAlert? nextUp;
+
   /// How far ahead of the phone's clock the last schedule was made.
   var skew = Duration.zero;
   var permissionsAsked = 0;
@@ -146,10 +149,14 @@ class FakeEscalation implements Escalation {
     scheduled
       ..clear()
       ..addAll(alertsFor(today, now));
+    nextUp = nextUpFor(today, now);
   }
 
   @override
-  Future<void> cancelAll() async => scheduled.clear();
+  Future<void> cancelAll() async {
+    scheduled.clear();
+    nextUp = null;
+  }
 
   @override
   Future<void> fireNow(PlannedAlert alert) async => fired.add(alert);
@@ -169,6 +176,7 @@ Future<ListController> fakeController({
   JsonFile? file,
   DateTime? now,
   DateTime Function()? clock,
+  bool askPermissions = true,
 }) async {
   final store = ListStore(file ?? MemoryJsonFile());
   await store.load();
@@ -180,5 +188,6 @@ Future<ListController> fakeController({
       escalation: escalation ?? FakeEscalation(),
       clock: clock ?? () => fixed,
     ),
+    askPermissions: askPermissions,
   );
 }

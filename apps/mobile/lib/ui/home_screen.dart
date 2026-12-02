@@ -6,11 +6,13 @@ import 'theme.dart';
 
 /// The one screen: the next thing only, with one big Done in the middle.
 /// The layout is the same every day, and nothing that matters sits at an
-/// edge.
+/// edge. Over the lock screen it is the same minus the cog, since anything
+/// reachable from there is reachable without the PIN.
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.controller});
+  const HomeScreen({super.key, required this.controller, this.locked = false});
 
   final ListController controller;
+  final bool locked;
 
   @override
   Widget build(BuildContext context) {
@@ -49,10 +51,11 @@ class HomeScreen extends StatelessWidget {
                   alignment: Alignment.center,
                   children: [
                     Text(item?.time ?? '', style: text.titleLarge),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: DebugButton(controller: controller),
-                    ),
+                    if (!locked)
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: DebugButton(controller: controller),
+                      ),
                   ],
                 ),
               ),

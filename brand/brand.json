@@ -251,7 +251,7 @@
       "Does the night face start at a fixed 8pm, or at sunset?",
       "Today's app and web pages still use navy, yellow and the system font. They move to these tokens",
       "Test the light 104px clock and the slice with the first user before locking them",
-      "The logo is a draft. landing/index.html and landing/BRAND.md predate this palette and the move to Android"
+      "The logo is a draft. The landing page in landing/ is a draft that still has to move into the Worker at /tick"
     ]
   }
 }

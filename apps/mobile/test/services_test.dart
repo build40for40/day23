@@ -43,6 +43,26 @@ void main() {
     expect(escalation.scheduled.first.payload.itemId, 'breakfast');
   });
 
+  test('Done on what\'s next ticks that item, medicine included', () async {
+    final worker = FakeWorker();
+    final escalation = FakeEscalation();
+    final c = await fakeController(
+      worker: worker,
+      escalation: escalation,
+      askPermissions: false,
+    );
+    await c.refresh();
+    expect(escalation.nextUp?.payload.itemId, 'tablets');
+
+    await c.done(itemId: 'tablets');
+    await c.done(itemId: 'tablets');
+
+    expect(worker.day.items.first.done, true);
+    expect(worker.requests.where((r) => r.endsWith('/tap')), hasLength(1));
+    expect(escalation.nextUp?.payload.itemId, 'breakfast');
+    expect(escalation.permissionsAsked, 0);
+  });
+
   test('a change the family makes rebooks the alarms', () async {
     final worker = FakeWorker();
     final escalation = FakeEscalation();

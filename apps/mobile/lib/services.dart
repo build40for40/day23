@@ -24,7 +24,10 @@ class Services {
 /// The app's state: the day's list as last fetched, what's next on it, and
 /// the one move they can make, Done.
 class ListController extends ChangeNotifier {
-  ListController(this.services);
+  /// [askPermissions] is false where there's no screen to ask on, like Done
+  /// pressed on a notification.
+  ListController(this.services, {bool askPermissions = true})
+    : _askedPermissions = !askPermissions;
 
   final Services services;
 
@@ -36,7 +39,7 @@ class ListController extends ChangeNotifier {
 
   var _syncing = false;
   var _again = false;
-  var _askedPermissions = false;
+  bool _askedPermissions;
 
   ListStore get _store => services.store;
 
@@ -75,6 +78,7 @@ class ListController extends ChangeNotifier {
   }
 
   Future<void> _sync() async {
+    await _store.load();
     try {
       final id = listId;
       if (id == null) {
@@ -111,11 +115,14 @@ class ListController extends ChangeNotifier {
     }
   }
 
-  /// Ticks what's showing. It counts on the phone straight away, and
-  /// reaches the Worker now or whenever there's signal again.
-  Future<void> done() async {
+  /// Ticks what's showing, or the item with [itemId] when it isn't done
+  /// yet. It counts on the phone straight away, and reaches the Worker now
+  /// or whenever there's signal again.
+  Future<void> done({String? itemId}) async {
     final list = today;
-    final item = list?.next;
+    final item = itemId == null
+        ? list?.next
+        : list?.items.where((i) => i.id == itemId && !i.done).firstOrNull;
     if (list == null || item == null) return;
     await _store.setToday(list.ticking(item.id, now));
     await _store.addPending(PendingTap(item.card, list.date));

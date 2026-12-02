@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#4A1420">
+<title>Tick</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="today.css">
+</head>
+<body>
+<main class="face">
+  <header class="casing">
+    <p class="clock" id="clock"></p>
+    <p class="day"><span id="sky"></span><b id="weekday"></b> <span class="soft" id="part"></span></p>
+    <p class="day" id="date"></p>
+  </header>
+
+  <div class="deck">
+    <div class="then" id="then" hidden><span id="then-icon"></span><span id="then-title"></span></div>
+    <section class="card" aria-live="polite">
+      <div class="fit"><div class="fit-inner" id="fit">
+        <div class="head">
+          <span class="halo" id="halo" aria-hidden="true"></span>
+          <h1 id="title">Getting your list</h1>
+        </div>
+        <p class="when" id="when" hidden><svg viewBox="0 0 28 28" aria-hidden="true" id="slice"></svg><span id="when-text"></span></p>
+        <p class="note" id="note"></p>
+      </div></div>
+      <button class="done" id="done" type="button" hidden></button>
+    </section>
+  </div>
+
+  <footer class="foot">
+    <p class="moment" id="moment" hidden></p>
+    <p class="notice" id="notice"></p>
+  </footer>
+</main>
+<script src="icons.js" defer></script>
+<script src="today.js" defer></script>
+</body>
+</html>

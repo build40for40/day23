@@ -71,6 +71,24 @@ class FakeWorker {
       }
       return _json({'ticked': null, 'next': day.next?.toJson()});
     }
+    if (request.method == 'PATCH') {
+      final id = path.split('/').last;
+      final done = (jsonDecode(request.body) as Map)['done'] as bool;
+      final item = day.items.firstWhere((item) => item.id == id);
+      if (done && item.card == 'medicine') {
+        return _json({'error': 'medicine_needs_tap'}, 409);
+      }
+      day = done
+          ? day.ticking(id, DateTime.utc(2026, 12, 2, 9))
+          : Today(
+              date: day.date,
+              items: [
+                for (final item in day.items)
+                  item.id == id ? item.cleared() : item,
+              ],
+            );
+      return _json(day.toJson());
+    }
     return _json(day.toJson());
   }
 

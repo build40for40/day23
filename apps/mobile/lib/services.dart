@@ -138,6 +138,21 @@ class ListController extends ChangeNotifier {
     await services.escalation.schedule(list, now: now, skew: clockSkew);
   }
 
+  /// Ticks something, or undoes a tick, as the family would. Null when it
+  /// worked, or the Worker's code for why not.
+  Future<String?> setDone(String itemId, {required bool done}) async {
+    final id = listId;
+    if (id == null || today == null) return 'no_list';
+    try {
+      await _store.setToday(await services.api.setDone(id, itemId, done: done));
+    } on ApiException catch (e) {
+      return e.code;
+    }
+    await reschedule();
+    notifyListeners();
+    return null;
+  }
+
   /// Setup: follows the list with [id] instead. False when it can't be
   /// fetched.
   Future<bool> useList(String id) async {

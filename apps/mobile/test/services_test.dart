@@ -155,6 +155,21 @@ void main() {
     expect(c2.next?.title, 'Breakfast');
   });
 
+  test('a tick can be undone, and medicine is theirs to tick', () async {
+    final worker = FakeWorker();
+    final escalation = FakeEscalation();
+    final c = await fakeController(worker: worker, escalation: escalation);
+    await c.refresh();
+
+    expect(await c.setDone('tablets', done: true), 'medicine_needs_tap');
+    expect(await c.setDone('breakfast', done: true), isNull);
+    expect(await c.setDone('breakfast', done: false), isNull);
+    expect(c.today!.items[1].done, false);
+
+    worker.down = true;
+    expect(await c.setDone('breakfast', done: true), 'network');
+  });
+
   test('the test clock books the alarms that much sooner', () async {
     final escalation = FakeEscalation();
     final c = await fakeController(escalation: escalation);

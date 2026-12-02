@@ -9,4 +9,4 @@ final apiBase = Uri.parse(
 
 /// The family's page for [listId], served by the same Worker.
 Uri familyPage(String listId) =>
-    apiBase.replace(path: '/day23/family', queryParameters: {'list': listId});
+    apiBase.replace(path: '/tick/family', queryParameters: {'list': listId});

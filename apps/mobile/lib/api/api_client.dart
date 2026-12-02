@@ -45,6 +45,18 @@ class ApiClient {
   Future<void> tap(String listId, String card) =>
       _send('POST', '/lists/$listId/tap', {'card': card, 'by': 'button'});
 
+  /// Ticks or unticks one item, as the family.
+  Future<Today> setDone(
+    String listId,
+    String itemId, {
+    required bool done,
+  }) async => Today.fromJson(
+    await _send('PATCH', '/lists/$listId/items/$itemId', {
+      'done': done,
+      'by': 'family',
+    }),
+  );
+
   Future<Map<String, Object?>> _send(
     String method,
     String path, [

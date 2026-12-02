@@ -1,6 +1,7 @@
 package com.build40for40.day23
 
 import android.app.KeyguardManager
+import android.app.NotificationManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -13,8 +14,9 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 /**
- * Shows over the lock screen only when a reminder brings it there, and tells
- * Flutter whether the phone is locked so that only Done is reachable then.
+ * Shows over the lock screen when a reminder brings it there, or all the time
+ * when the family has switched that on, and tells Flutter whether the phone
+ * is locked so that only Done is reachable then.
  */
 class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
@@ -26,7 +28,7 @@ class MainActivity : FlutterActivity() {
             when (intent.action) {
                 Intent.ACTION_SCREEN_OFF -> send(true)
                 Intent.ACTION_USER_PRESENT -> {
-                    overLock(false)
+                    overLock(alwaysOn(), wake = false)
                     send(false)
                 }
                 else -> send(locked())
@@ -35,8 +37,10 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        if (alwaysOn()) overLock(true, wake = false)
         fromReminder(intent)
         super.onCreate(savedInstanceState)
+        LockScreenService.sync(this)
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_OFF)
             addAction(Intent.ACTION_SCREEN_ON)
@@ -54,6 +58,16 @@ class MainActivity : FlutterActivity() {
         super.onNewIntent(intent)
     }
 
+    override fun onStart() {
+        super.onStart()
+        showing = true
+    }
+
+    override fun onStop() {
+        showing = false
+        super.onStop()
+    }
+
     override fun onResume() {
         super.onResume()
         send(locked())
@@ -68,7 +82,17 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "day23/lock").apply {
             setMethodCallHandler { call, result ->
-                if (call.method == "isLocked") result.success(locked()) else result.notImplemented()
+                when (call.method) {
+                    "isLocked" -> result.success(locked())
+                    "alwaysOn" -> result.success(alwaysOn())
+                    "setAlwaysOn" -> {
+                        val on = call.arguments as Boolean
+                        LockScreenService.setAlwaysOn(this@MainActivity, on)
+                        overLock(on, wake = false)
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
             }
         }
     }
@@ -79,19 +103,37 @@ class MainActivity : FlutterActivity() {
         channel?.invokeMethod("locked", locked)
     }
 
+    private fun alwaysOn() = LockScreenService.alwaysOn(this)
+
+    // A reminder lights the screen. The always-on view waits for the person
+    // to wake the phone themselves.
     private fun fromReminder(intent: Intent?) {
-        if (intent?.action == "SELECT_NOTIFICATION" && locked()) overLock(true)
+        when (intent?.action) {
+            "SELECT_NOTIFICATION" -> if (locked()) overLock(true, wake = true)
+            LockScreenService.ACTION_LOCK_SCREEN -> {
+                overLock(true, wake = false)
+                getSystemService(NotificationManager::class.java).cancel(LockScreenService.LAUNCH_ID)
+            }
+        }
     }
 
-    private fun overLock(on: Boolean) {
+    private fun overLock(on: Boolean, wake: Boolean) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             setShowWhenLocked(on)
-            setTurnScreenOn(on)
+            setTurnScreenOn(on && wake)
         } else {
             @Suppress("DEPRECATION")
-            val flags = WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
-                WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
-            if (on) window.addFlags(flags) else window.clearFlags(flags)
+            val show = WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
+            @Suppress("DEPRECATION")
+            val turnOn = WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+            if (on) window.addFlags(show) else window.clearFlags(show)
+            if (on && wake) window.addFlags(turnOn) else window.clearFlags(turnOn)
         }
+    }
+
+    companion object {
+        /** Whether this screen is the one on show, so the lock screen view isn't sent for twice. */
+        @Volatile
+        var showing = false
     }
 }

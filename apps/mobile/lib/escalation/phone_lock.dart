@@ -13,6 +13,24 @@ class PhoneLock extends ValueNotifier<bool> {
 
   static const _channel = MethodChannel('day23/lock');
 
+  /// Whether the family has set the next thing to show on the lock screen
+  /// all day, not only when a reminder fires.
+  static Future<bool> alwaysOn() async {
+    try {
+      return await _channel.invokeMethod<bool>('alwaysOn') ?? false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  static Future<void> setAlwaysOn(bool on) async {
+    try {
+      await _channel.invokeMethod<void>('setAlwaysOn', on);
+    } on MissingPluginException {
+      return;
+    }
+  }
+
   Future<void> check() async {
     try {
       value = await _channel.invokeMethod<bool>('isLocked') ?? false;
